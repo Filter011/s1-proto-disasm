@@ -89,7 +89,7 @@ Mus91_Credits_Loop0A:
 	dc.b	nD3, $0C, nD3, nB3, nB3, nG3, nG3, nA3, nA3, nD3, nD3, nA3
 	dc.b	nA3, nFs3, nFs3, nG3, nG3, nC3, nC3, nG3, nG3, nFs3, nFs3, nG3
 	dc.b	nG3, nA2, nA2, nA2, nA2, nD3, nD3, nD3, nE3
-	smpsLoop			$00, $02, Mus91_Credits_Loop0A
+	smpsLoop            $00, $02, Mus91_Credits_Loop0A
 	smpsSetvoice        $00
 	smpsNoteFill        $05
 	dc.b	nF3, $0C, nF3, nF3, nF3, nF3, nF3, nF3
