@@ -2,7 +2,7 @@
 ; ---------------------------------------------------------------------------
 ; Subroutine to make an object fall downwards, increasingly fast
 ; ---------------------------------------------------------------------------
-gravity:	equ	$38				; gravity constant used by many objects
+gravity:	equ	$38					; gravity constant used by many objects
 ; ---------------------------------------------------------------------------
 
 ObjectFall:

@@ -27,7 +27,7 @@ Burro_Main:	; Routine 0
 		move.b	#4,obPriority(a0)			; set sprite priority
 		move.b	#col_24x36|col_badnik,obColType(a0)	; set ReactToItem type
 		move.b	#24/2,obActWid(a0)			; set sprite display width
-		bset	#0,obStatus(a0)				; set Burrobot to face right
+		bset	#status_xflip_bit,obStatus(a0)		; set Burrobot to face right
 
 		; Make the Burrobot fall until it has collided with the floor (while invisible)
 		bsr.w	ObjectFall				; increase gravity and update position

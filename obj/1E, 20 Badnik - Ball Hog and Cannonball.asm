@@ -111,6 +111,9 @@ Hog_Action_Move_NextAction:
 		move.w	#60-1,hog_timedelay(a0)			; set delay before turning around to 1 second
 		move.w	#0,obVelX(a0)				; stop Ball Hog moving
 		move.b	#0,obAnim(a0)				; set to still animation
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; has Ball Hog gone offscreen?
 		bpl.s	.return					; if yes, branch
 		move.b	#2,obAnim(a0)				; set to launching animation

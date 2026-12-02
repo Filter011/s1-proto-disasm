@@ -96,12 +96,12 @@ Ledge_FragmentPiece:	; Routine 6
 		bsr.w	Ledge_WalkOff				; allow Sonic to move off the platform
 
 		lea	(v_player).w,a1				; load Sonic object
-		btst	#3,obStatus(a1)				; is Sonic standing on platform?
+		btst	#status_on_object_bit,obStatus(a1)	; is Sonic standing on platform?
 		beq.s	.startCollapse				; if not, branch
 		tst.b	collapsible_timedelay(a0)		; has time delay reached zero?
 		bne.s	.return					; if not, branch
-		bclr	#3,obStatus(a1)				; clear Sonic's on-platform flag
-		bclr	#5,obStatus(a1)				; clear Sonic's pushing flag
+		bclr	#status_on_object_bit,obStatus(a1)	; clear Sonic's on-platform flag
+		bclr	#status_pushing_bit,obStatus(a1)	; clear Sonic's pushing flag
 		move.b	#id_Run,obPrevAni(a1)			; restart Sonic's animation
 
 	.startCollapse:
@@ -114,6 +114,9 @@ Ledge_FragmentPiece:	; Routine 6
 
 .fragmentFall:
 		bsr.w	ObjectFall
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 	if FixBugs
 		tst.b	obRender(a0)
 		bpl.s	Ledge_Delete
@@ -227,12 +230,12 @@ CFlo_FragmentPiece:	; Routine 6
 		bsr.w	CFlo_WalkOff				; allow Sonic to walk off the platform
 
 		lea	(v_player).w,a1				; load Sonic object
-		btst	#3,obStatus(a1)				; is Sonic standing on platform?
+		btst	#status_on_object_bit,obStatus(a1)	; is Sonic standing on platform?
 		beq.s	.startCollapse				; if not, branch
 		tst.b	collapsible_timedelay(a0)		; has time delay reached zero?
 		bne.s	.return					; if not, branch
-		bclr	#3,obStatus(a1)				; clear Sonic's on-platform flag
-		bclr	#5,obStatus(a1)				; clear Sonic's pushing flag
+		bclr	#status_on_object_bit,obStatus(a1)	; clear Sonic's on-platform flag
+		bclr	#status_pushing_bit,obStatus(a1)	; clear Sonic's pushing flag
 		move.b	#id_Run,obPrevAni(a1)			; restart Sonic's animation
 
 	.startCollapse:
@@ -245,6 +248,9 @@ CFlo_FragmentPiece:	; Routine 6
 
 .fragmentFall:
 		bsr.w	ObjectFall
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 	if FixBugs
 		tst.b	obRender(a0)
 		bpl.s	CFlo_Delete
@@ -397,7 +403,7 @@ CollapseData_8x2_Shuffle: ; 8 fragments, shuffled order
 ; SlopeObject2:
 SlopeObject_AssumeStoodOn:
 		lea	(v_player).w,a1				; get Sonic object
-		btst	#3,obStatus(a1)				; is Sonic standing on a platform object?
+		btst	#status_on_object_bit,obStatus(a1)	; is Sonic standing on a platform object?
 		beq.s	.return					; if not, branch
 
 		move.w	obX(a1),d0

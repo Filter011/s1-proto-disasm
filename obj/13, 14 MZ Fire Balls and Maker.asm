@@ -23,7 +23,7 @@ LavaM_Index:
 ; ===========================================================================
 
 LavaM_Rates:	; Lava ball firing intervals (multiples of 30 frames)
-		dc.b 30, 60, 90, 120, 150, 180
+		dc.b	30, 60, 90, 120, 150, 180
 ; ===========================================================================
 
 LavaM_Main:	; Routine 0
@@ -81,14 +81,14 @@ lball_fromboss:	equ objoff_29	; set if spawned from MZ boss (from lava pit, see 
 lball_origY:	equ objoff_30	; initial Y-position
 ; ===========================================================================
 
-LBall_Speeds:	dc.w -$400	; 0 - vertical
-		dc.w -$500	; 1 - vertical
-		dc.w -$600	; 2 - vertical
-		dc.w -$700	; 3 - vertical
-		dc.w -$200	; 4 - vertical
-		dc.w  $200	; 5 - vertical
-		dc.w -$200	; 6 - horizontal
-		dc.w  $200	; 7 - horizontal
+LBall_Speeds:	dc.w	-$400	; 0 - vertical
+		dc.w	-$500	; 1 - vertical
+		dc.w	-$600	; 2 - vertical
+		dc.w	-$700	; 3 - vertical
+		dc.w	-$200	; 4 - vertical
+		dc.w	$200	; 5 - vertical
+		dc.w	-$200	; 6 - horizontal
+		dc.w	$200	; 7 - horizontal
 ; ===========================================================================
 
 LBall_Main:	; Routine 0

@@ -17,6 +17,14 @@ ZeroOffsetOptimization = 0|AllOptimizations
 PaddingOptimization = 0|AllOptimizations
 ;	| If 1, removes about 64 KB of various superfluous padding
 
+EnableSRAM = 0
+;	| If 1, enable SRAM support
+BackupSRAM = 1
+;	| 0 = no saving (read-only SRAM); 1 = allow saving
+AddressSRAM = 3
+;	| 0 = odd+even; 2 = even only; 3 = odd only
+;	| (odd only is the most common setting)
+
 ; ===========================================================================
 ; AS-specific macros and assembler settings
 	cpu 68000
@@ -127,9 +135,15 @@ ROMStartLoc:	dc.l StartOfROM					; Start address of ROM
 ROMEndLoc:	dc.l EndOfROM-1					; End address of ROM
 RAMStartLoc:	dc.l v_ram_start				; Start address of RAM
 RAMEndLoc:	dc.l (v_ram_end-1)&$FFFFFF			; End address of RAM
-		dc.l $20202020					; SRAM (none)
-		dc.l $20202020					; SRAM start ($200001)
-		dc.l $20202020					; SRAM end ($20xxxx)
+	if EnableSRAM
+		dc.b "RA", $A0+(BackupSRAM<<6)+(AddressSRAM<<3), $20 ; SRAM support
+		dc.l sram_start					; SRAM start
+		dc.l sram_end-1					; SRAM end
+	else
+		dc.b "    "
+		dc.b "    "
+		dc.b "    "
+	endif
 Notes:		dc.b "                                                    " ; Notes (Unused, anything can be put in this space, but it has to be 52 bytes.)
 		dc.b "JU              "				; Region (Country code. Oddly, there's no European region set, although, it can still be played in those regions.)
 EndOfHeader:

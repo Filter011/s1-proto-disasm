@@ -33,9 +33,9 @@ SStom_Var:	;	routine	 x-pos	frame
 
 SStom_Len:	; Consider reducing the "long" size to $9000, along with the fixing the mappings
 		; to fix the pole being too short. The full length is too large.
-		dc.w $3800	; subtype 00 - short length
-		dc.w $A000	; subtype 01 - long length
-		dc.w $5000	; subtype 02 - medium length
+		dc.w	$3800	; subtype 00 - short length
+		dc.w	$A000	; subtype 01 - long length
+		dc.w	$5000	; subtype 02 - medium length
 ; ===========================================================================
 
 SStom_Main:	; Routine 0

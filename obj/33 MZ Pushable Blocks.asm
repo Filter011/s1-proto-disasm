@@ -9,9 +9,9 @@ PushBlock:
 		move.w	PushB_Index(pc,d0.w),d1
 		jmp	PushB_Index(pc,d1.w)
 ; ===========================================================================
-PushB_Index:	dc.w PushB_Main-PushB_Index		; 0
-		dc.w PushB_Action-PushB_Index		; 2
-		dc.w PushB_OnLava-PushB_Index		; 4
+PushB_Index:	dc.w	PushB_Main-PushB_Index		; 0
+		dc.w	PushB_Action-PushB_Index	; 2
+		dc.w	PushB_OnLava-PushB_Index	; 4
 
 pblock_lavaspeed:	equ objoff_30	; X-speed while block is on lava
 pblock_onlava:		equ objoff_32	; flag set if block is on lava
@@ -192,8 +192,8 @@ PushB_LavaPlatform:
 PushB_Sunken:
 		move.w	(sp)+,d4				; restore X-position
 		lea	(v_player).w,a1				; load Sonic object
-		bclr	#3,obStatus(a1)				; clear Sonic's on-platform flag
-		bclr	#3,obStatus(a0)				; clear block's stood-on flag
+		bclr	#status_on_object_bit,obStatus(a1)	; clear Sonic's on-platform flag
+		bclr	#status_on_object_bit,obStatus(a0)	; clear block's stood-on flag
 		bra.w	PushB_ChkWithinOrigin			; potentially respawn block while offscreen
 ; End of function PushB_OnLava
 
@@ -274,7 +274,7 @@ PushB_SolidAction:
 
 .sonicOnBlock:	; ob2ndRout = 2
 		bsr.w	ExitPlatform				; allow Sonic to exit platform
-		btst	#3,obStatus(a1)				; check if Sonic is still on block
+		btst	#status_on_object_bit,obStatus(a1)	; check if Sonic is still on block
 		bne.s	.moveSonicWithBlock			; if yes, branch
 		clr.b	ob2ndRout(a0)				; clear platform flag
 		rts

@@ -54,7 +54,7 @@ Sonic_Control:	; Routine 2
 .nodebug:
 		moveq	#0,d0
 		move.b	obStatus(a0),d0				; get Sonic's status flags
-		andi.w	#%0110,d0				; limit to "is in air" and "rolling" flags
+		andi.w	#status_in_air|status_rolling,d0	; limit to "is in air" and "rolling" flags
 		move.w	Sonic_Modes(pc,d0.w),d1			; use the those as routine counter for the correct mode
 		jsr	Sonic_Modes(pc,d1.w)			; jump to that mode
 
@@ -258,9 +258,9 @@ Sonic_Move:
 
 		tst.w	obInertia(a0)				; is Sonic standing still?
 		bne.w	Sonic_ResetScr				; if not, branch
-		bclr	#5,obStatus(a0)				; clear pushing flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear pushing flag
 		move.b	#id_Wait,obAnim(a0)			; use "standing" animation
-		btst	#3,obStatus(a0)				; is Sonic standing on a platform object?
+		btst	#status_on_object_bit,obStatus(a0)	; is Sonic standing on a platform object?
 		beq.s	.chkbalance				; if not, branch
 
 		moveq	#0,d0
@@ -268,6 +268,9 @@ Sonic_Move:
 		lsl.w	#object_size_bits,d0			; multiply by $40 (object_size)
 		lea	(v_objspace).w,a1			; load object space
 		lea	(a1,d0.w),a1				; load stood-on object
+
+		static_assert (status_no_balance_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obStatus(a1)				; was the object an enemy/boss that was destroyed? (see React_Enemy)
 		bmi.s	Sonic_LookUp				; if yes, skip over balance check
 
@@ -295,7 +298,7 @@ Sonic_Move:
 
 ; loc_EA82:
 .rightbalance:
-		bclr	#0,obStatus(a0)				; clear X-flip flag (make Sonic face right)
+		bclr	#status_xflip_bit,obStatus(a0)		; clear X-flip flag (make Sonic face right)
 		bra.s	.balance				; do balance animation
 ; ===========================================================================
 
@@ -306,7 +309,7 @@ Sonic_Move:
 
 ; loc_EA92:
 .leftbalance:
-		bset	#0,obStatus(a0)				; set X-flip flag (make Sonic face left)
+		bset	#status_xflip_bit,obStatus(a0)		; set X-flip flag (make Sonic face left)
 
 ; loc_EA98:
 .balance:
@@ -406,7 +409,7 @@ Sonic_WallSpeedAdjust:
 		tst.w	d1					; has Sonic touched a wall?
 		bpl.s	.return					; if not, branch
 		move.w	#0,obInertia(a0)			; clear ground speed
-		bset	#5,obStatus(a0)				; set pushing flag
+		bset	#status_pushing_bit,obStatus(a0)	; set pushing flag
 		asl.w	#8,d1					; convert diff to wall into 8.8 fixed point for adjusting velocity
 		addi.b	#$20,d0					; rotate angle by 45 degrees clockwise
 		andi.b	#$C0,d0					; snap angle to nearest multiple of 90 degrees
@@ -454,9 +457,9 @@ Sonic_MoveLeft:
 
 ; loc_EB98:
 .still:
-		bset	#0,obStatus(a0)				; set X-flip flag (Sonic is facing left)
+		bset	#status_xflip_bit,obStatus(a0)		; set X-flip flag (Sonic is facing left)
 		bne.s	.alreadyleft				; if he already was facing left, branch
-		bclr	#5,obStatus(a0)				; clear pushing flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear pushing flag
 		move.b	#id_Run,obPrevAni(a0)			; restart Sonic's animation
 
 ; loc_EBAC:
@@ -503,7 +506,7 @@ Sonic_MoveLeft:
 		cmpi.w	#$400,d0				; has Sonic changed direction while being really fast?
 		blt.s	.nostopping				; if not, don't play skidding animation/sound
 		move.b	#id_Stop,obAnim(a0)			; use "stopping" animation
-		bclr	#0,obStatus(a0)				; clear X-flip flag (Sonic is now facing right)
+		bclr	#status_xflip_bit,obStatus(a0)		; clear X-flip flag (Sonic is now facing right)
 		move.w	#sfx_Skid,d0				; set skidding sound
 		jsr	(QueueSound2).l				; play it
 
@@ -520,9 +523,9 @@ Sonic_MoveLeft:
 Sonic_MoveRight:
 		move.w	obInertia(a0),d0			; get Sonic's current ground speed
 		bmi.s	.changedirection			; has Sonic changed direction? if yes, branch
-		bclr	#0,obStatus(a0)				; clear X-flip flag (Sonic is facing right)
+		bclr	#status_xflip_bit,obStatus(a0)		; clear X-flip flag (Sonic is facing right)
 		beq.s	.alreadyright				; if he already was facing right, branch
-		bclr	#5,obStatus(a0)				; clear pushing flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear pushing flag
 		move.b	#id_Run,obPrevAni(a0)			; restart Sonic's animation
 
 ; loc_EC16:
@@ -563,7 +566,7 @@ Sonic_MoveRight:
 		bgt.s	.nostopping				; if not, don't play skidding animation/sound
 
 		move.b	#id_Stop,obAnim(a0)			; use "stopping" animation
-		bset	#0,obStatus(a0)				; set X-flip flag (Sonic is now facing left)
+		bset	#status_xflip_bit,obStatus(a0)		; set X-flip flag (Sonic is now facing left)
 		move.w	#sfx_Skid,d0				; set skidding sound
 		jsr	(QueueSound2).l				; play it
 
@@ -630,7 +633,7 @@ Sonic_RollSlowdownDone:
 		tst.w	obInertia(a0)				; is Sonic standing still?
 		bne.s	Sonic_AngledRollSpeed			; if not, branch
 
-		bclr	#2,obStatus(a0)				; clear rolling flag
+		bclr	#status_rolling_bit,obStatus(a0)	; clear rolling flag
 		move.b	#sonic_height,obHeight(a0)		; reset Sonic's hitbox height to default
 		move.b	#sonic_width,obWidth(a0)		; reset Sonic's hitbox width to default
 		move.b	#id_Wait,obAnim(a0)			; use "standing" animation
@@ -699,7 +702,7 @@ Sonic_RollLeft:
 
 ; loc_ED00:
 .still:
-		bset	#0,obStatus(a0)				; set X-flip flag (Sonic is facing left)
+		bset	#status_xflip_bit,obStatus(a0)		; set X-flip flag (Sonic is facing left)
 		move.b	#id_Roll,obAnim(a0)			; use "rolling" animation
 		rts
 ; ===========================================================================
@@ -724,7 +727,7 @@ Sonic_RollLeft:
 Sonic_RollRight:
 		move.w	obInertia(a0),d0			; get Sonic's current ground speed
 		bmi.s	.changedirection			; has Sonic changed direction? if yes, branch
-		bclr	#0,obStatus(a0)				; clear X-flip flag (Sonic is facing right)
+		bclr	#status_xflip_bit,obStatus(a0)		; clear X-flip flag (Sonic is facing right)
 		move.b	#id_Roll,obAnim(a0)			; use "rolling" animation
 		rts
 ; ===========================================================================
@@ -753,7 +756,7 @@ Sonic_JumpDirection:
 		move.w	(v_sonspeedacc).w,d5			; get Sonic's current acceleration...
 		asl.w	#1,d5					; ...doubled
 
-		btst	#4,obStatus(a0)				; is Roll-Jump flag set?
+		btst	#status_rolljumping_bit,obStatus(a0)	; is Roll-Jump flag set?
 		bne.s	Sonic_RollJumpLock			; if yes, prevent midair direction change
 
 		move.w	obVelX(a0),d0				; get Sonic's current X-velocity
@@ -938,14 +941,14 @@ Sonic_Roll:
 
 ; Obj01_ChkRoll:
 Sonic_ChkRoll:
-		btst	#2,obStatus(a0)				; is Sonic already rolling?
+		btst	#status_rolling_bit,obStatus(a0)	; is Sonic already rolling?
 		beq.s	.roll					; if not, branch to initiate a roll
 		rts						; otherwise, do nothing
 ; ===========================================================================
 
 ; Obj01_DoRoll:
 .roll:
-		bset	#2,obStatus(a0)				; set rolling flag
+		bset	#status_rolling_bit,obStatus(a0)	; set rolling flag
 		move.b	#sonic_roll_height,obHeight(a0)		; set Sonic's hitbox height to rolling size
 		move.b	#sonic_roll_width,obWidth(a0)		; set Sonic's hitbox width to rolling size
 		move.b	#id_Roll,obAnim(a0)			; use "rolling" animation
@@ -994,8 +997,8 @@ Sonic_Jump:
 		muls.w	#son_jumpspeed,d0			; apply jump force to the sine angle
 		asr.l	#8,d0					; shift it to upper word
 		add.w	d0,obVelY(a0)				; apply to Y speed
-		bset	#1,obStatus(a0)				; set in-air flag
-		bclr	#5,obStatus(a0)				; clear pushing flag
+		bset	#status_in_air_bit,obStatus(a0)		; set in-air flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear pushing flag
 		addq.l	#4,sp					; run in-air subroutines when we return
 		move.b	#1,jumping(a0)				; set jump flag
 		move.w	#sfx_Jump,d0				; set jump sound
@@ -1004,12 +1007,12 @@ Sonic_Jump:
 		move.b	#sonic_width,obWidth(a0)		; set width to standing size
 		tst.b	(v_endcard).w				; is the end title card slot occupied?
 		bne.s	.leap					; if so, branch
-		btst	#2,obStatus(a0)				; is Sonic already in a ball state?
+		btst	#status_rolling_bit,obStatus(a0)	; is Sonic already in a ball state?
 		bne.s	.rolljump				; if so, branch
 		move.b	#sonic_roll_height,obHeight(a0)		; set height to rolling size
 		move.b	#sonic_roll_width,obWidth(a0)		; set width to rolling size
 		move.b	#id_Roll,obAnim(a0)			; use "jumping" animation
-		bset	#2,obStatus(a0)				; set rolling flag
+		bset	#status_rolling_bit,obStatus(a0)	; set rolling flag
 		addq.w	#sonic_height-sonic_roll_height,obY(a0)	; adjust Y-position to align Sonic to the floor
 
 .return:
@@ -1022,7 +1025,7 @@ Sonic_Jump:
 ; ===========================================================================
 
 .rolljump:
-		bset	#4,obStatus(a0)				; set roll-jump flag
+		bset	#status_rolljumping_bit,obStatus(a0)	; set roll-jump flag
 		rts
 ; End of function Sonic_Jump
 
@@ -1432,24 +1435,24 @@ Sonic_FloorRight:
 ; ---------------------------------------------------------------------------
 
 Sonic_ResetOnFloor:
-		btst	#4,obStatus(a0)				; is Sonic roll-jumping?
+		btst	#status_rolljumping_bit,obStatus(a0)	; is Sonic roll-jumping?
 		beq.s	.notrolljump				; if not, skip
 		nop						; unknown removed code
 		nop						; (some extra feature of the roll-jump lock?)
 		nop						; (we will never know...)
 
 .notrolljump:
-		bclr	#5,obStatus(a0)				; clear push flag
-		bclr	#1,obStatus(a0)				; clear in-air flag
-		bclr	#4,obStatus(a0)				; clear roll-jump flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear push flag
+		bclr	#status_in_air_bit,obStatus(a0)		; clear in-air flag
+		bclr	#status_rolljumping_bit,obStatus(a0)	; clear roll-jump flag
 	if FixBugs
 		; This line was placed too late into the routine,
 		; occasionally causing Sonic "sliding" on the floor
 		move.b	#id_Walk,obAnim(a0)			; use running/walking animation
 	endif
-		btst	#2,obStatus(a0)				; check if Sonic is in a ball state
+		btst	#status_rolling_bit,obStatus(a0)	; check if Sonic is in a ball state
 		beq.s	.notball				; if not, skip
-		bclr	#2,obStatus(a0)				; clear ball flag
+		bclr	#status_rolling_bit,obStatus(a0)	; clear ball flag
 		move.b	#sonic_height,obHeight(a0)		; set Sonic's hitbox height to standing
 		move.b	#sonic_width,obWidth(a0)		; set Sonic's hitbox width to standing
 	if FixBugs=0
@@ -1552,7 +1555,7 @@ Sonic_HurtStop:
 		cmp.w	obY(a0),d0				; has Sonic touched the bottom level boundary?
 		blo.w	KillSonic				; if yes, kill Sonic (unsigned, this will kill Sonic if leaving the top screen)
 		bsr.w	Sonic_FloorDown				; handle Sonic landing on the floor again
-		btst	#1,obStatus(a0)				; is Sonic still in the air?
+		btst	#status_in_air_bit,obStatus(a0)		; is Sonic still in the air?
 		bne.s	.continuehurt				; if yes, branch
 
 		moveq	#0,d0
@@ -1687,39 +1690,39 @@ Sonic_ResetLevel:; Routine 8
 
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
-; Unknown table
+; Sonic collision size table
 ; ---------------------------------------------------------------------------
-		dc.b $12
-		dc.b 9
-		dc.b $A
+		dc.b sonic_height-1
+		dc.b sonic_width
+		dc.b sonic_quick_size
 
-		dc.b $12
-		dc.b 9
-		dc.b $A
+		dc.b sonic_height-1
+		dc.b sonic_width
+		dc.b sonic_quick_size
 
-		dc.b $12
-		dc.b 9
-		dc.b $A
+		dc.b sonic_height-1
+		dc.b sonic_width
+		dc.b sonic_quick_size
 
-		dc.b $12
-		dc.b 9
-		dc.b $A
+		dc.b sonic_height-1
+		dc.b sonic_width
+		dc.b sonic_quick_size
 
-		dc.b $12
-		dc.b 9
-		dc.b $A
+		dc.b sonic_height-1
+		dc.b sonic_width
+		dc.b sonic_quick_size
 
-		dc.b $12
-		dc.b 9
-		dc.b $12
+		dc.b sonic_height-1
+		dc.b sonic_width
+		dc.b sonic_quick_size+8
 
-		dc.b $E
-		dc.b 7
-		dc.b $A
+		dc.b sonic_roll_height
+		dc.b sonic_roll_width
+		dc.b sonic_quick_size
 
-		dc.b $E
-		dc.b 7
-		dc.b $A
+		dc.b sonic_roll_height
+		dc.b sonic_roll_width
+		dc.b sonic_quick_size
 		even
 
 
@@ -1826,7 +1829,7 @@ Sonic_Animate:
 		move.b	#0,obTimeFrame(a0)			; reset animation frame duration
 	if FixBugs
 		; This fixes the occasional "pushing air" bug
-		bclr	#5,obStatus(a0)				; clear pushing flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear pushing flag
 	endif
 
 ; SAnim_Do:
@@ -1837,7 +1840,7 @@ Sonic_Animate:
 		bmi.s	.walkrunroll				; if frame interval is negative, this is a special walk/run/roll/jump animation, branch
 
 		move.b	obStatus(a0),d1				; get Sonic's status bitfield
-		andi.b	#1,d1					; mask out everything but the X-flip flag
+		andi.b	#status_xflip,d1			; mask out everything but the X-flip flag
 		andi.b	#~(sprite_xflip|sprite_yflip),obRender(a0) ; clear X-flip and Y-flip flags in Sonic's render flags
 		or.b	d1,obRender(a0)				; set new X-flip flag state
 
@@ -1922,7 +1925,7 @@ Sonic_Animate:
 		eor.b	d1,d2					; invert flip flags depending on current angle
 		or.b	d2,obRender(a0)				; set new flip flags
 
-		btst	#5,obStatus(a0)				; is Sonic pushing something?
+		btst	#status_pushing_bit,obStatus(a0)	; is Sonic pushing something?
 		bne.w	.push					; if yes, branch
 
 		lsr.b	#4,d0					; divide angle by $10

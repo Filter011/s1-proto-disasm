@@ -105,7 +105,7 @@ MBlock_Stationary:
 MBlock_LeftRight:
 		move.b	(v_oscillate+$E).w,d0			; get oscillatory value (frequency 2, middle value $30)
 		subi.b	#$60,d1					; adjustment offset for X-flipped platforms (oscillation range * 2)
-		btst	#0,obStatus(a0)				; is platform X-flipped?
+		btst	#status_xflip_bit,obStatus(a0)		; is platform X-flipped?
 		beq.s	.setX					; if not, branch
 		neg.w	d0					; reverse oscillated offset direction
 		add.w	d1,d0					; keep flipped platforms in the same $60px range

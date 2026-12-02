@@ -100,6 +100,8 @@ FBlock_Action:	; Routine 2
 		jsr	FBlock_TypeIndex(pc,d1.w)		; execute block movement behavior, then return here
 		move.w	(sp)+,d4				; restore previous X-position as input for SolidObject
 
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; is object on screen?
 		bpl.s	.chkDel					; if not, skip collision check
 		moveq	#0,d1

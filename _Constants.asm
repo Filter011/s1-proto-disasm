@@ -1,3 +1,4 @@
+; ===========================================================================
 ; ---------------------------------------------------------------------------
 ; Constants
 ; ---------------------------------------------------------------------------
@@ -10,17 +11,15 @@ M68000_Clock:		equ Master_Clock/7
 Z80_Clock:		equ Master_Clock/15
 FM_Sample_Rate:		equ M68000_Clock/(6*6*4)
 PSG_Sample_Rate:	equ Z80_Clock/16
-VDP_Clock:		equ Master_Clock/4
-VDP_Pixel_Clock:	equ VDP_Clock/2
 
 ; VDP addressses
 vdp_data_port:		equ $C00000
 vdp_control_port:	equ $C00004
 vdp_counter:		equ $C00008
-
 psg_input:		equ $C00011
 debug_reg:		equ $C0001C
 
+; Z80/YM2612 addresses
 zStack:			equ $1FF4
 zDAC_Update:		equ $1FF6
 zVoiceFlag:		equ $1FF7
@@ -31,21 +30,26 @@ zLoopDataStr:		equ $1FFC
 zDAC_Status:		equ $1FFD	; Bit 7 set if the driver is not accepting new samples, it is clear otherwise
 zRepeatFlag:		equ $1FFE
 zDAC_Sample:		equ $1FFF	; Sample to play, the 68k will move into this location whatever sample that's supposed to be played.
-
 zYM2612_A0:		equ $4000
 zYM2612_D0:		equ $4001
 zYM2612_A1:		equ $4002
 zYM2612_D1:		equ $4003
 zBankRegister:		equ $6000
 zROMWindow:		equ $8000
-
-; Z80 addresses
 z80_ram:		equ $A00000			; start of Z80 RAM
 z80_ram_end:		equ $A02000			; end of non-reserved Z80 RAM
 ym2612_a0:		equ z80_ram+zYM2612_A0
 ym2612_d0:		equ z80_ram+zYM2612_D0
 ym2612_a1:		equ z80_ram+zYM2612_A1
 ym2612_d1:		equ z80_ram+zYM2612_D1
+z80_68k_bank:		equ $A06000
+psg_input_z80:		equ $A07F11
+z80_68k:		equ $A08000
+z80_68k_end:		equ $A10000
+z80_bus_request:	equ $A11100
+z80_reset:		equ $A11200
+
+; I/O addresses
 console_version:	equ $A10001
 port_1_data_hi:		equ $A10002
 port_1_data:		equ $A10003
@@ -57,12 +61,42 @@ port_2_control_hi:	equ $A1000A
 port_2_control:		equ $A1000B
 expansion_control_hi:	equ $A1000C
 expansion_control:	equ $A1000D
-z80_bus_request:	equ $A11100
-z80_reset:		equ $A11200
+serial_1_tx_hi:		equ $A1000E
+serial_1_tx:		equ $A1000F
+serial_1_rx_hi:		equ $A10010
+serial_1_rx:		equ $A10011
+serial_1_control_hi:	equ $A10012
+serial_1_control:	equ $A10013
+serial_2_tx_hi:		equ $A10014
+serial_2_tx:		equ $A10015
+serial_2_rx_hi:		equ $A10016
+serial_2_rx:		equ $A10017
+serial_2_control_hi:	equ $A10018
+serial_2_control:	equ $A10019
+serial_exp_tx_hi:	equ $A1001A
+serial_exp_tx:		equ $A1001B
+serial_exp_rx_hi:	equ $A1001C
+serial_exp_rx:		equ $A1001D
+serial_exp_control_hi:	equ $A1001E
+serial_exp_control:	equ $A1001F
 
 ; Misc addresses
+memory_mode:		equ $A11000
+mars_connection:	equ $A130EC
 sram_port:		equ $A130F1
+mapper_bank_1:		equ $A130F3
+mapper_bank_2:		equ $A130F5
+mapper_bank_3:		equ $A130F7
+mapper_bank_4:		equ $A130F9
+mapper_bank_5:		equ $A130FB
+mapper_bank_6:		equ $A130FD
+mapper_bank_7:		equ $A130FF
 security_addr:		equ $A14000
+security_flag:		equ $A14101
+
+; SRAM
+sram_start:		equ $200000+(AddressSRAM&1)
+sram_end:		equ $210000
 
 ; VDP registers
 vreg_mode1:		equ $8000				; mode 1 options register
@@ -210,6 +244,33 @@ sprite_cam_bg:		equ 1<<sprite_cam_bg_bit
 sprite_customheight:	equ 1<<sprite_customheight_bit
 sprite_rawmappings:	equ 1<<sprite_rawmappings_bit
 sprite_rendered:	equ 1<<sprite_rendered_bit
+
+; Flags used by obStatus for most objects
+status_xflip_bit:	equ 0					; object's X-orientation. Does not affect sprite rendering
+status_yflip_bit:	equ 1					; object's Y-orientation. Does not affect sprite rendering
+;			equ 2					; unused
+status_on_object_bit:	equ 3					; set when Sonic is standing on the object
+;			equ 4					; unused
+status_pushing_bit:	equ 5					; set when Sonic is pushing the object
+;			equ 6					; unused
+status_defeated_bit:	equ 7					; set when the object is destroyed/defeated
+status_no_balance_bit:	equ status_defeated_bit			; don't play balancing animation when Sonic is at the object's edge
+
+status_xflip:		equ 1<<status_xflip_bit
+status_yflip:		equ 1<<status_yflip_bit
+status_on_object:	equ 1<<status_on_object_bit
+status_pushing:		equ 1<<status_pushing_bit
+status_defeated:	equ 1<<status_defeated_bit
+status_no_balance:	equ 1<<status_no_balance_bit
+
+; Flags used differently by Sonic's obStatus
+status_in_air_bit:	equ status_yflip_bit			; Sonic is in the air. Also used by block that floats in lava in MZ (see PushBlock and GeyserMaker)
+status_rolling_bit:	equ 2					; Sonic is in ball form, such as from jumping or rolling
+status_rolljumping_bit:	equ 4					; locks Sonic's horizontal control after jumping while rolling on the ground
+
+status_in_air:		equ 1<<status_in_air_bit
+status_rolling:		equ 1<<status_rolling_bit
+status_rolljumping:	equ 1<<status_rolljumping_bit
 
 ; Object variables
 obID:			equ 0					; object ID number

@@ -1,6 +1,6 @@
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
-; Object 1C - scenery (GHZ bridge stump)
+; Object 1C - scenery (GHZ bridge stump, GHZ spike pole)
 ; ---------------------------------------------------------------------------
 
 Scenery:
@@ -56,17 +56,17 @@ Scen_Delete:	; Routine 4, 6
 ; - frame, width, priority, collision response
 ; ---------------------------------------------------------------------------
 Scen_Values:
-		; Unknown
+		; GHZ spike pole
 		dc.l Map_Scen
 		dc.w ArtTile_GHZ_Spike_Pole
 		dc.b 0, 32/2, 4, col_24x40|col_hurt
 
-		; Unknown
+		; GHZ spike pole
 		dc.l Map_Scen
 		dc.w ArtTile_GHZ_Spike_Pole
 		dc.b 1, 40/2, 4, col_40x24|col_hurt
 
-		; Unknown
+		; Level scenery
 		dc.l Map_Scen
 		dc.w ArtTile_Level|Tile_Pal3
 		dc.b 0, 64/2, 1, col_none

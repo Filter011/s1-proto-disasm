@@ -23,14 +23,14 @@ lgrass_flames:	equ objoff_36	; (type $x5 only, burnable) array of children fire 
 
 LGrass_Data: 	; collision angle data (relative offset)
 		; frame number, platform width
-		dc.w LGrass_Data_Symmetrical-LGrass_Data	; Type $0x - symmetrical platform
-		dc.b 0,	128/2
+		dc.w	LGrass_Data_Symmetrical-LGrass_Data	; Type $0x - symmetrical platform
+		dc.b	0, 128/2
 
-		dc.w LGrass_Data_Asymmetrical-LGrass_Data	; Type $1x - asymmetrical platform
-		dc.b 1,	128/2
+		dc.w	LGrass_Data_Asymmetrical-LGrass_Data	; Type $1x - asymmetrical platform
+		dc.b	1, 128/2
 
-		dc.w LGrass_Data_Column-LGrass_Data		; Type $2x - column/rectangular platform
-		dc.b 2,	64/2
+		dc.w	LGrass_Data_Column-LGrass_Data		; Type $2x - column/rectangular platform
+		dc.b	2, 64/2
 ; ===========================================================================
 
 LGrass_Main:	; Routine 0
@@ -270,6 +270,9 @@ LGrass_AddChildToList:
 LGrass_ChkDel:
 		tst.b	lgrass_burning(a0)			; is platform burning? (subtype $x5 only)
 		beq.s	LGrass_ChkGone				; if not, branch
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; is platform on screen?
 		bpl.s	LGrass_DelFlames			; if not, delete fire objects
 

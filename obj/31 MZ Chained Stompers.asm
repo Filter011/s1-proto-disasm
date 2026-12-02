@@ -26,23 +26,23 @@ cstom_parent:	equ objoff_3C		; pointer to parent object (main metal block)
 ; ===========================================================================
 
 CStom_SwchNums:	; switch number, obj number
-		dc.b 0, 0	; $80 - stomper in MZ1 activated with block
-		dc.b 1, 0	; $81 - unused
+		dc.b	0, 0	; $80 - stomper in MZ1 activated with block
+		dc.b	1, 0	; $81 - unused
 
 CStom_Var:	; routine, relative y-pos, frame
-		dc.b 2,   0, 0	; Block
-		dc.b 4, $1C, 1	; Spikes
-		dc.b 8, $CC, 3	; Chain
-		dc.b 6, $F0, 2	; Base attached to ceiling
+		dc.b	2,   0, 0	; Block
+		dc.b	4, $1C, 1	; Spikes
+		dc.b	8, $CC, 3	; Chain
+		dc.b	6, $F0, 2	; Base attached to ceiling
 
 CStom_Lengths:	; chain lengths
-		dc.w $7000	; $x0
-		dc.w $A000	; $x1
-		dc.w $5000	; $x2
-		dc.w $7800	; $x3
-		dc.w $3800	; $x4
-		dc.w $5800	; $x5
-		dc.w $B800	; $x6
+		dc.w	$7000	; $x0
+		dc.w	$A000	; $x1
+		dc.w	$5000	; $x2
+		dc.w	$7800	; $x3
+		dc.w	$3800	; $x4
+		dc.w	$5800	; $x5
+		dc.w	$B800	; $x6
 ; ===========================================================================
 
 CStom_Main:	; Routine 0
@@ -231,6 +231,9 @@ CStom_SwitchActivated:
 		move.b	(v_vblank_byte).w,d0			; get current VBlank counter byte
 		andi.b	#$F,d0					; only play rising sound every 16 frames
 		bne.s	.rise					; branch on other frames
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; is stomper on screen?
 		bpl.s	.rise					; if not, don't play rising sound
 		move.w	#sfx_ChainRise,d0			; set rising chain sound
@@ -258,6 +261,8 @@ CStom_SwitchActivated:
 		bhi.s	CStom_UpdateBlockY			; if not, branch
 		move.w	d1,cstom_current(a0)			; snap stomper to max length
 		move.w	#0,obVelY(a0)				; stop stomper falling
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
 
 		tst.b	obRender(a0)				; was stomper on screen as it hit max length?
 		bpl.s	CStom_UpdateBlockY			; if not, don't play stomping sound
@@ -289,6 +294,9 @@ CStom_AutoStomp:
 		move.b	(v_vblank_byte).w,d0			; get current VBlank counter byte
 		andi.b	#$F,d0					; only play rising sound every 16 frames
 		bne.s	.rise					; branch on other frames
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; is stomper on screen?
 		bpl.s	.rise					; if not, don't play rising sound
 		move.w	#sfx_ChainRise,d0			; set rising chain sound
@@ -317,6 +325,8 @@ CStom_AutoStomp:
 		move.w	#0,obVelY(a0)				; stop stomper falling
 		move.w	#1,cstom_rising(a0)			; set flag that stomper rising
 		move.w	#60,cstom_delay(a0)			; wait 1 second before rising again
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
 
 		tst.b	obRender(a0)				; was stomper on screen as it hit max length?
 		bpl.s	.finish					; if not, don't play stomping sound

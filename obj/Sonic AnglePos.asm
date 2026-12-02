@@ -4,7 +4,7 @@
 ; ---------------------------------------------------------------------------
 
 Sonic_AnglePos:
-		btst	#3,obStatus(a0)
+		btst	#status_on_object_bit,obStatus(a0)
 		beq.s	.not_on_platform			; branch if Sonic isn't on a platform
 		moveq	#0,d0
 		move.b	d0,(v_anglebuffer).w			; clear angle hotspots
@@ -82,8 +82,8 @@ Sonic_AnglePos:
 
 ; loc_FED4:
 .in_air:
-		bset	#1,obStatus(a0)
-		bclr	#5,obStatus(a0)
+		bset	#status_in_air_bit,obStatus(a0)
+		bclr	#status_pushing_bit,obStatus(a0)
 		move.b	#id_Run,obPrevAni(a0)			; restart Sonic's animation
 		rts
 ; ===========================================================================
@@ -242,8 +242,8 @@ Sonic_WalkVertR:
 
 ; loc_10000:
 .in_air:
-		bset	#1,obStatus(a0)
-		bclr	#5,obStatus(a0)
+		bset	#status_in_air_bit,obStatus(a0)
+		bclr	#status_pushing_bit,obStatus(a0)
 		move.b	#id_Run,obPrevAni(a0)			; restart Sonic's animation
 		rts
 ; End of function Sonic_WalkVertR
@@ -310,8 +310,8 @@ Sonic_WalkCeiling:
 
 ; loc_1009C:
 .in_air:
-		bset	#1,obStatus(a0)
-		bclr	#5,obStatus(a0)
+		bset	#status_in_air_bit,obStatus(a0)
+		bclr	#status_pushing_bit,obStatus(a0)
 		move.b	#id_Run,obPrevAni(a0)			; restart Sonic's animation
 		rts
 ; End of function Sonic_WalkCeiling
@@ -378,8 +378,8 @@ Sonic_WalkVertL:
 
 ; loc_10138:
 .in_air:
-		bset	#1,obStatus(a0)
-		bclr	#5,obStatus(a0)
+		bset	#status_in_air_bit,obStatus(a0)
+		bclr	#status_pushing_bit,obStatus(a0)
 		move.b	#id_Run,obPrevAni(a0)			; restart Sonic's animation
 		rts
 ; End of function Sonic_WalkVertL

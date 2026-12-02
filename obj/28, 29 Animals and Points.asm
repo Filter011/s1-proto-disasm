@@ -22,36 +22,36 @@ Anml_Index:
 		dc.w	Anml_SlowGravity-Anml_Index	; E  - type 5: Flicky/bird (MZ/CWZ)
 		dc.w	Anml_NormalGravity-Anml_Index	; 10 - type 6: Rocky/seal (LZ/SLZ)
 
-animal_id:		equ objoff_30	; animal ID from Anml_VarIndex
-animal_speedX:		equ objoff_32	; base animal X-speed
-animal_speedY:		equ objoff_34	; base animal Y-speed
+animal_id:	equ objoff_30	; animal ID from Anml_VarIndex
+animal_speedX:	equ objoff_32	; base animal X-speed
+animal_speedY:	equ objoff_34	; base animal Y-speed
 ; ===========================================================================
 
 ; Configuration values for animals per zone, and their speeds.
 
 Anml_VarIndex:	; two animal IDs per zone, must be "even/odd"
-		dc.b 0,	1		; Green Hill Zone
-		dc.b 2, 3		; Labyrinth Zone
-		dc.b 4, 5		; Marble Zone
-		dc.b 6, 3		; Star Light Zone
-		dc.b 4, 1		; Sparkling Zone
-		dc.b 0, 5		; Clock Work Zone
+		dc.b	0, 1		; Green Hill Zone
+		dc.b	2, 3		; Labyrinth Zone
+		dc.b	4, 5		; Marble Zone
+		dc.b	6, 3		; Star Light Zone
+		dc.b	4, 1		; Sparkling Zone
+		dc.b	0, 5		; Clock Work Zone
 
 Anml_Variables:	; horizontal speed, vertical speed, mappings
-		dc.w -$200, -$400	; type 0: Pocky/bunny (GHZ/CWZ)
-		dc.l Map_Animal1
-		dc.w -$200, -$300	; type 1: Cucky/chicken (GHZ/SZ)
-		dc.l Map_Animal2
-		dc.w -$140, -$200	; type 2: Pecky/penguin (LZ)
-		dc.l Map_Animal1
-		dc.w -$100, -$180	; type 3: Ricky/squirrel (SLZ)
-		dc.l Map_Animal2
-		dc.w -$180, -$300	; type 4: Picky/pig (MZ/SZ)
-		dc.l Map_Animal3
-		dc.w -$300, -$400	; type 5: Flicky/bird (MZ/CWZ)
-		dc.l Map_Animal2
-		dc.w -$280, -$380	; type 6: Rocky/seal (LZ/SLZ)
-		dc.l Map_Animal3
+		dc.w	-$200, -$400	; type 0: Pocky/bunny (GHZ/CWZ)
+		dc.l	Map_Animal1
+		dc.w	-$200, -$300	; type 1: Cucky/chicken (GHZ/SZ)
+		dc.l	Map_Animal2
+		dc.w	-$140, -$200	; type 2: Pecky/penguin (LZ)
+		dc.l	Map_Animal1
+		dc.w	-$100, -$180	; type 3: Ricky/squirrel (SLZ)
+		dc.l	Map_Animal2
+		dc.w	-$180, -$300	; type 4: Picky/pig (MZ/SZ)
+		dc.l	Map_Animal3
+		dc.w	-$300, -$400	; type 5: Flicky/bird (MZ/CWZ)
+		dc.l	Map_Animal2
+		dc.w	-$280, -$380	; type 6: Rocky/seal (LZ/SLZ)
+		dc.l	Map_Animal3
 ; ===========================================================================
 
 Anml_Main:	; Routine 0
@@ -98,6 +98,9 @@ Anml_Main:	; Routine 0
 ; ===========================================================================
 
 Anml_ChkFloor:	; Routine 2
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; has animal gone offscreen?
 		bpl.w	DeleteObject				; if yes, delete it
 
@@ -149,6 +152,9 @@ Anml_NormalGravity: ; Routine 4/8/A/C/10
 		move.w	animal_speedY(a0),obVelY(a0)		; make animal bounce upwards again
 
 	.chkDel:
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; has animal gone offscreen?
 		bpl.w	DeleteObject				; if yes, delete it
 		bra.w	DisplaySprite				; otherwise, display it
@@ -179,6 +185,9 @@ Anml_SlowGravity: ; Routine 6/E
 		andi.b	#1,obFrame(a0)				; alternate between sprite 0 and 1
 
 	.chkDel:
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; has animal gone offscreen?
 		bpl.w	DeleteObject				; if yes, delete it
 		bra.w	DisplaySprite				; otherwise, display it

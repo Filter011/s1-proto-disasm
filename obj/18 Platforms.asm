@@ -136,19 +136,19 @@ Plat_Move:
 		move.w	Plat_TypeIndex(pc,d0.w),d1		; find entry in jump table
 		jmp	Plat_TypeIndex(pc,d1.w)			; execute platform behavior for subtype
 ; ===========================================================================
-Plat_TypeIndex:	dc.w Plat_Stationary-Plat_TypeIndex		; 0
-		dc.w Plat_RightLeft-Plat_TypeIndex		; 1
-		dc.w Plat_DownUp-Plat_TypeIndex			; 2
-		dc.w Plat_FallAfterStand-Plat_TypeIndex		; 3
-		dc.w Plat_FallingDown-Plat_TypeIndex		; 4
-		dc.w Plat_LeftRight-Plat_TypeIndex		; 5
-		dc.w Plat_UpDown-Plat_TypeIndex			; 6
-		dc.w Plat_RiseOnSwitch-Plat_TypeIndex		; 7
-		dc.w Plat_Rising-Plat_TypeIndex			; 8
-		dc.w Plat_Stationary-Plat_TypeIndex		; 9
-		dc.w Plat_DownUp_LargeGHZ2-Plat_TypeIndex	; A
-		dc.w Plat_DownUp_Slow-Plat_TypeIndex		; B
-		dc.w Plat_UpDown_Slow-Plat_TypeIndex		; C
+Plat_TypeIndex:	dc.w	Plat_Stationary-Plat_TypeIndex		; 0
+		dc.w	Plat_RightLeft-Plat_TypeIndex		; 1
+		dc.w	Plat_DownUp-Plat_TypeIndex		; 2
+		dc.w	Plat_FallAfterStand-Plat_TypeIndex	; 3
+		dc.w	Plat_FallingDown-Plat_TypeIndex		; 4
+		dc.w	Plat_LeftRight-Plat_TypeIndex		; 5
+		dc.w	Plat_UpDown-Plat_TypeIndex		; 6
+		dc.w	Plat_RiseOnSwitch-Plat_TypeIndex	; 7
+		dc.w	Plat_Rising-Plat_TypeIndex		; 8
+		dc.w	Plat_Stationary-Plat_TypeIndex		; 9
+		dc.w	Plat_DownUp_LargeGHZ2-Plat_TypeIndex	; A
+		dc.w	Plat_DownUp_Slow-Plat_TypeIndex		; B
+		dc.w	Plat_UpDown_Slow-Plat_TypeIndex		; C
 ; ===========================================================================
 
 ; Type 0/9 - stationary
@@ -245,14 +245,14 @@ Plat_FallingDown:
 		beq.s	.fallingDown				; if yes, branch
 		subq.w	#1,plat_delay(a0)			; decrement timer for Sonic to stay attached on platform
 		bne.s	.fallingDown				; if time remains, branch
-		btst	#3,obStatus(a0)				; was Sonic still on platform as timer expired?
+		btst	#status_on_object_bit,obStatus(a0)	; was Sonic still on platform as timer expired?
 		beq.s	.notOnPlatform				; if not, branch
 
 		; Note: a1 was set to v_player when calling ExitPlatform earlier
-		bset	#1,obStatus(a1)				; set Sonic in-air
-		bclr	#3,obStatus(a1)				; clear Sonic's on-platform flag
+		bset	#status_in_air_bit,obStatus(a1)		; set Sonic in-air
+		bclr	#status_on_object_bit,obStatus(a1)	; clear Sonic's on-platform flag
 		move.b	#2,obRoutine(a1)			; force Sonic to Sonic_Control routine
-		bclr	#3,obStatus(a0)				; clear platform's stood-on flag
+		bclr	#status_on_object_bit,obStatus(a0)	; clear platform's stood-on flag
 		clr.b	obSolid(a0)				; clear platform's solidity flag
 		move.w	obVelY(a0),obVelY(a1)			; set Sonic to continue falling on his own at the platform's current speed
 

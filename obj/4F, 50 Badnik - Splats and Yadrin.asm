@@ -6,17 +6,17 @@ Obj4F:
 Splats:
 		moveq	#0,d0
 		move.b	obRoutine(a0),d0
-		move.w	.index(pc,d0.w),d1
-		jmp	.index(pc,d1.w)
+		move.w	Splats_Index(pc,d0.w),d1
+		jmp	Splats_Index(pc,d1.w)
 ; ---------------------------------------------------------------------------
-.index:
-		dc.w	.init-.index				; 0 - object init
-		dc.w	.waitforsonic-.index			; 2 - wait for Sonic to enter a certain trigger zone (bounce in place until then)
-		dc.w	.chkbounce-.index			; 4 - trigger zone entered, apply movement and check for floor to bounce
-		dc.w	.fallthroughfloor-.index		; 6 - special case after hitting lava: phase through floor and despawn on screen exit
+Splats_Index:
+		dc.w	Splats_Init-Splats_Index		; 0 - object init
+		dc.w	Splats_WaitForSonic-Splats_Index	; 2 - wait for Sonic to enter a certain trigger zone (bounce in place until then)
+		dc.w	Splats_ChkBounce-Splats_Index		; 4 - trigger zone entered, apply movement and check for floor to bounce
+		dc.w	Splats_FallThroughFloor-Splats_Index	; 6 - special case after hitting lava: phase through floor and despawn on screen exit
 ; ---------------------------------------------------------------------------
  
-.init:
+Splats_Init:
 		addq.b	#2,obRoutine(a0)			; set to WaitForSonic
 		move.l	#Map_Splats,obMap(a0)			; set maps
 		move.w	#ArtTile_Splats|Tile_Pal2,obGfx(a0)	; set art tile
@@ -26,15 +26,15 @@ Splats:
 		move.b	#40/2,obHeight(a0)			; set height
 		move.b	#col_24x40|col_badnik,obColType(a0)	; set coltype to badnik
 		tst.b	obSubtype(a0)				; is subtype anything but zero?
-		beq.s	.waitforsonic				; if not, branch
+		beq.s	Splats_WaitForSonic			; if not, branch
 		move.w	#$300,d2				; set trigger zone to start moving to be significantly larger
-		bra.s	.triggerzoneset				; skip
+		bra.s	Splats_TriggerZoneSet			; skip
 ; ---------------------------------------------------------------------------
  
-.waitforsonic:
+Splats_WaitForSonic:
 		move.w	#$E0,d2					; set default (small) trigger zone
  
-.triggerzoneset:
+Splats_TriggerZoneSet:
 		move.w	#$100,d1				; prepare X velocity to be $100
 		bset	#sprite_xflip_bit,obRender(a0)		; make object face to the right
 		move.w	(v_player+obX).w,d0			; get Sonic's X position
@@ -46,11 +46,11 @@ Splats:
  
 .chktriggerzonehit:
 		cmp.w	d2,d0					; is Sonic within the trigger zone?
-		bhs.s	.chkbounce				; if not, bounce in place
+		bhs.s	Splats_ChkBounce			; if not, bounce in place
 		move.w	d1,obVelX(a0)				; begin moving horizontally
 		addq.b	#2,obRoutine(a0)			; set to .chkbounce
  
-.chkbounce:
+Splats_ChkBounce:
 		bsr.w	ObjectFall				; apply gravity
 		move.b	#1,obFrame(a0)				; set frame to 1 (bouncy, flappy ears)
 		tst.w	obVelY(a0)				; is object moving upwards?
@@ -76,14 +76,17 @@ Splats:
 		beq.s	.display				; if not, branch
 		neg.w	obVelX(a0)				; invert X movement direction
 		bchg	#sprite_xflip_bit,obRender(a0)		; invert sprite flip (render flags)
-		bchg	#0,obStatus(a0)				; invert sprite flip (status flags)
+		bchg	#status_xflip_bit,obStatus(a0)		; invert sprite flip (status flags)
  
 .display:
 		bra.w	RememberState
 ; ---------------------------------------------------------------------------
  
-.fallthroughfloor:
+Splats_FallThroughFloor:
 		bsr.w	ObjectFall				; apply gravity
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 	if FixBugs
 		tst.b	obRender(a0)				; is object still on screen?
 		bpl.w	DeleteObject				; if not, delete
@@ -165,7 +168,7 @@ Yad_Main:	; Routine 0
 		add.w	d1,obY(a0)				; match object's position with the floor
 		move.w	#0,obVelY(a0)				; clear falling speed
 		addq.b	#2,obRoutine(a0)			; advance to Moto_Action
-		bchg	#0,obStatus(a0)				; make Yadrin face to the left on spawn
+		bchg	#status_xflip_bit,obStatus(a0)		; make Yadrin face to the left on spawn
 	.hide:
 
 	if FixBugs
@@ -198,7 +201,7 @@ Yad_Action_Wait:
 		addq.b	#2,ob2ndRout(a0)			; advance to Yad_Action_Move
 		move.w	#-$100,obVelX(a0)			; move Yadrin to the left
 		move.b	#1,obAnim(a0)				; set to walk animation
-		bchg	#0,obStatus(a0)				; invert horizontal orientation
+		bchg	#status_xflip_bit,obStatus(a0)		; invert horizontal orientation
 		bne.s	.return					; if looking left nowallhit, branch
 		neg.w	obVelX(a0)				; move Yadrin to the right instead
 

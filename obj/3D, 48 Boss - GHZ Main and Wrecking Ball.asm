@@ -21,9 +21,9 @@ BGHZ_SineCounter:	equ objoff_3F 				; sine counter for bobbing motion
 ; ===========================================================================
 
 BGHZ_ObjData:	; routine counter, animation
-		dc.b 2,	0
-		dc.b 4,	1
-		dc.b 6,	7
+		dc.b	2, 0
+		dc.b	4, 1
+		dc.b	6, 7
 ; ===========================================================================
 
 BGHZ_Main:	; Routine 0
@@ -74,8 +74,12 @@ BGHZ_ShipMain:	; Routine 2
 ; obStatus stores the logical bits, but obRender is visual bits, so this simply moves them from one to the other
 
 		move.b	obStatus(a0),d0 			; move current object status
-		andi.b	#3,d0 					; AND with obStatus so now d0 contains X and Y logical flip bits only
+		andi.b	#status_xflip|status_yflip,d0 		; AND with obStatus so now d0 contains X and Y logical flip bits only
 		andi.b	#~(sprite_xflip|sprite_yflip),obRender(a0) ; clear the x and y flip
+
+		static_assert (sprite_xflip=status_xflip),ASSERT_CONSTANTS_EQ
+		static_assert (sprite_yflip=status_yflip),ASSERT_CONSTANTS_EQ
+
 		or.b	d0,obRender(a0) 			; OR the two together, so now DisplaySprite has X and Y orientation and above render bits
 		bra.w	DisplaySprite
 ; ===========================================================================
@@ -107,6 +111,9 @@ BGHZ_ShipUpdate:
 		addq.b	#2,BGHZ_SineCounter(a0) 		; increment sine counter by 2 (to iterate through the sine table)
 		cmpi.b	#8,ob2ndRout(a0) 			; are we exploding?
 		bhs.s	.exit 					; if so, skip hit detection and return
+
+		static_assert (status_defeated_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obStatus(a0) 				; has Eggman's defeated flag been set (bit 7)?
 		bmi.s	BGHZ_Defeated 				; if yes (negative number) branch
 		tst.b	obColType(a0) 				; is the boss hittable?
@@ -190,7 +197,7 @@ BGHZ_ShipMove:
 		move.w	#$40,obVelX(a0) 			; change velocity
 
 BGHZ_Reverse:
-		btst	#0,obStatus(a0) 			; are we facing right (bit 0 set)?
+		btst	#status_xflip_bit,obStatus(a0) 		; are we facing right (bit 0 set)?
 		bne.s	.facingRight 				; if yes, branch
 		neg.w	obVelX(a0)				; reverse direction of the ship
 
@@ -209,7 +216,7 @@ BGHZ_ChgDir:
 
 ; loc_B242:
 .flipDirection:
-		bchg	#0,obStatus(a0) 			; flip bit 0 (flip direction of ship)
+		bchg	#status_xflip_bit,obStatus(a0) 		; flip bit 0 (flip direction of ship)
 		move.w	#64-1,BGHZ_BossGenericTimer(a0) 	; set timer to 64 frames, slight wait before changing direction
 		subq.b	#2,ob2ndRout(a0) 			; go back to ShipMove
 		move.w	#0,obVelX(a0) 				; stand still
@@ -228,8 +235,8 @@ BGHZ_Explode:
 
 ; loc_B266:
 .stopExplosions:
-		bset	#0,obStatus(a0) 			; set bit 0 to 1 (facing right)
-		bclr	#7,obStatus(a0) 			; clear destroyed/defeated flag (flag is set in sub ReactToItem.asm)
+		bset	#status_xflip_bit,obStatus(a0) 		; set bit 0 to 1 (facing right)
+		bclr	#status_defeated_bit,obStatus(a0) 	; clear destroyed/defeated flag (flag is set in sub ReactToItem.asm)
 		move.w	#$400,obVelX(a0) 			; move to the right quickly
 		move.w	#-$40,obVelY(a0) 			; move up a little bit
 		addq.b	#2,ob2ndRout(a0) 			; advance routine to recover
@@ -252,6 +259,9 @@ BGHZ_Escape:
 
 ; loc_B29E:
 .checkOffScreen:
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0) 				; has Eggman left the screen (is bit 7 clear)?
 	if FixBugs
 		bpl.s	BGHZ_ShipDel 				; yes, bit 7 is cleared, so we can delete the object (this leverages signed numbers!)
@@ -277,16 +287,19 @@ BGHZ_ShipDel:
 
 BGHZ_FaceMain:	; Routine 4
 		movea.l	BGHZ_ParentObj(a0),a1 			; load the main boss controller
-		cmpi.b	#$A,ob2ndRout(a1)
-		bne.s	loc_B2C2
-		tst.b	obRender(a0)
+		cmpi.b	#$A,ob2ndRout(a1) 			; are we in the Escape state?
+		bne.s	.checkHitState 				; no, check if we have collided with Sonic
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
+		tst.b	obRender(a0) 				; has Eggman's face left the screen?
 		bpl.w	DeleteObject
 
-loc_B2C2:
-		move.b	#1,obAnim(a0)
-		tst.b	obColType(a1)
-		bne.s	BGHZ_FaceDisp
-		move.b	#5,obAnim(a0)
+.checkHitState:
+		move.b	#1,obAnim(a0) 				; set facenormal1 animation
+		tst.b	obColType(a1) 				; is the boss currently being hit?
+		bne.s	BGHZ_FaceDisp 				; if not, display
+		move.b	#5,obAnim(a0) 				; set animation to facehit
 
 BGHZ_FaceDisp:
 		bra.s	BGHZ_Display
@@ -294,16 +307,19 @@ BGHZ_FaceDisp:
 
 BGHZ_FlameMain:	; Routine 6
 		movea.l	BGHZ_ParentObj(a0),a1 			; load main boss controller
-		cmpi.b	#$A,ob2ndRout(a1)
-		bne.s	loc_B2EA
-		tst.b	obRender(a0)
-		bpl.w	DeleteObject
+		cmpi.b	#$A,ob2ndRout(a1) 			; are we in the Escape state?
+		bne.s	.checkMove 				; no, check movement
 
-loc_B2EA:
-		move.b	#7,obAnim(a0)
-		move.w	obVelX(a1),d0
-		beq.s	BGHZ_Display
-		move.b	#8,obAnim(a0)
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
+		tst.b	obRender(a0) 				; has Eggman's face left the screen?
+		bpl.w	DeleteObject 				; yes, delete his face
+
+.checkMove:
+		move.b	#7,obAnim(a0) 				; set animation state to 7 (default invisible state for flame)
+		move.w	obVelX(a1),d0 				; are we currently moving?
+		beq.s	BGHZ_Display 				; no, don't display flame
+		move.b	#8,obAnim(a0) 				; yes, display flame
 
 BGHZ_Display:
 		movea.l	BGHZ_ParentObj(a0),a1 			; load main boss controller
@@ -313,8 +329,12 @@ BGHZ_Display:
 		lea	(Ani_Eggman).l,a1
 		bsr.w	AnimateSprite
 		move.b	obStatus(a0),d0 			; move current object status
-		andi.b	#3,d0 					; AND with obstatus so now d0 contains X and Y logical flip bits only
-		andi.b	#~(sprite_xflip|sprite_yflip),obRender(a0) 			; clear the x and y flip
+		andi.b	#status_xflip|status_yflip,d0 		; AND with obstatus so now d0 contains X and Y logical flip bits only
+		andi.b	#~(sprite_xflip|sprite_yflip),obRender(a0) ; clear the x and y flip
+
+		static_assert (sprite_xflip=status_xflip),ASSERT_CONSTANTS_EQ
+		static_assert (sprite_yflip=status_yflip),ASSERT_CONSTANTS_EQ
+
 		or.b	d0,obRender(a0) 			; OR the two together, so now DisplaySprite has X and Y orientation and above render bits
 		bra.w	DisplaySprite
 
@@ -391,7 +411,7 @@ GBall_MakeBall:
 		rts
 ; ===========================================================================
 
-GBall_PosData:	dc.b 0,	$10, $20, $30, $40, $60	; y-position data for links and giant ball
+GBall_PosData:	dc.b	0, $10, $20, $30, $40, $60		; y-position data for links and giant ball
 
 ; ===========================================================================
 
@@ -458,6 +478,9 @@ GBall_UpdateBase:
 		add.w	GBall_AnchorPos(a0),d0			; copy anchor position offset into d0
 		move.w	d0,swing_origY(a0)			; move anchor to ship's Y plus offset
 		move.b	obStatus(a1),obStatus(a0)		; copy object status
+
+		static_assert (status_defeated_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obStatus(a1)				; has boss been beaten?
 		bpl.s	.not_beaten				; if not, branch
 		_move.b	#id_Explosion,obID(a0)			; replace base with explosion object
@@ -472,6 +495,9 @@ GBall_UpdateBase:
 ; loc_B49E:
 GBall_Link:	; Routine 6
 		movea.l	BGHZ_ParentObj(a0),a1			; copy parent object address
+
+		static_assert (status_defeated_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obStatus(a1)				; has Eggman's defeated flag been set (bit 7)?
 		bpl.s	GBall_Display3				; if not (positive number), branch
 		_move.b	#id_Explosion,obID(a0)			; set ID to explosion
@@ -491,6 +517,9 @@ GBall_Ball:	; Routine 8
 GBall_Vanish:
 		move.b	d0,obFrame(a0)				; set object frame
 		movea.l	BGHZ_ParentObj(a0),a1			; copy parent object address
+
+		static_assert (status_defeated_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obStatus(a1)				; has Eggman's defeated flag been set (bit 7)?
 		bpl.w	DisplaySprite				; if not (positive number), branch
 		move.b	#col_none,obColType(a0)			; disable collision

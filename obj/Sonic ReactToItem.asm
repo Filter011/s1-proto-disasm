@@ -27,6 +27,9 @@ ReactToItem:
 		move.w	#(v_lvlobjend-v_lvlobjspace)/object_size-1,d6 ; iterate through the entire level object RAM space
 ; .loop:
 React_LoopObjects:
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a1)				; is object on screen? (sprite rendered)
 		bpl.s	React_CheckNext				; if not, don't check collision for it
 		move.b	obColType(a1),d0			; load collision type
@@ -182,7 +185,7 @@ React_Monitor:
 		bpl.s	.chkBreakMonitor			; if not, branch
 	if FixBugs
 		; Fix bumping monitors while Sonic isn't airborne
-		btst	#1,obStatus(a0)				; is Sonic in air?
+		btst	#status_in_air_bit,obStatus(a0)		; is Sonic in air?
 		beq.s	.chkBreakMonitor			; if not, don't bump monitor
 	endif
 
@@ -234,7 +237,7 @@ React_BossHit:
 
 		subq.b	#1,obColProp(a1)			; decrement 1 boss HP
 		bne.s	.return					; if boss HP remain, branch
-		bset	#7,obStatus(a1)				; set flag that boss has been defeated
+		bset	#status_defeated_bit,obStatus(a1)	; set flag that boss has been defeated
 
 	.return:
 		rts
@@ -320,7 +323,7 @@ HurtSonic:
 		move.b	#0,(v_shield).w				; remove a potential shield
 		move.b	#4,obRoutine(a0)			; set Sonic to "Sonic_Hurt" routine
 		bsr.w	Sonic_ResetOnFloor			; reset airborne state
-		bset	#1,obStatus(a0)				; force airborne flag again
+		bset	#status_in_air_bit,obStatus(a0)		; force airborne flag again
 
 		move.w	#-$400,obVelY(a0)			; bounce Sonic vertically
 		move.w	#-$200,obVelX(a0)			; bounce Sonic horizontally
@@ -369,7 +372,7 @@ KillSonic:
 
 		move.b	#6,obRoutine(a0)			; set Sonic to "Sonic_Death" routine
 		bsr.w	Sonic_ResetOnFloor			; reset airborne state
-		bset	#1,obStatus(a0)				; force airborne flag again
+		bset	#status_in_air_bit,obStatus(a0)		; force airborne flag again
 
 		move.w	#-$700,obVelY(a0)			; launch Sonic upwards while dying
 		move.w	#0,obVelX(a0)				; stop horizontal movement

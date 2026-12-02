@@ -23,7 +23,7 @@ SolidObject:
 		move.w	d1,d2
 		add.w	d2,d2
 		lea	(v_player).w,a1
-		btst	#1,obStatus(a1)				; is Sonic in the air?
+		btst	#status_in_air_bit,obStatus(a1)		; is Sonic in the air?
 		bne.s	.leave					; if yes, branch
 		move.w	obX(a1),d0
 		sub.w	obX(a0),d0
@@ -39,8 +39,8 @@ SolidObject:
 	endif
 
 	.leave:
-		bclr	#3,obStatus(a1)				; clear Sonic's standing flag
-		bclr	#3,obStatus(a0)				; clear object's standing flag
+		bclr	#status_on_object_bit,obStatus(a1)	; clear Sonic's standing flag
+		bclr	#status_on_object_bit,obStatus(a0)	; clear object's standing flag
 		clr.b	obSolid(a0)
 
 	.dead:
@@ -71,6 +71,9 @@ SolidObject:
 SolidObject_Heightmap:
 		tst.w	(v_debuguse).w				; is debug mode being used?
 		bne.w	Solid_Debug				; if yes, branch
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)
 		bpl.w	Solid_NoCollision			; branch if object is off screen
 		lea	(v_player).w,a1
@@ -116,6 +119,9 @@ SolidObject_Heightmap:
 Solid_ChkCollision:
 		tst.w	(v_debuguse).w				; is debug mode being used?
 		bne.w	Solid_Debug				; if yes, branch
+
+		static_assert (sprite_rendered_bit=7),ASSERT_BIT_EQ_7
+
 		tst.b	obRender(a0)				; is object onscreen?
 		bpl.w	Solid_NoCollision			; if not, branch
 		lea	(v_player).w,a1
@@ -184,10 +190,10 @@ Solid_StopX:
 ; Solid_Centre:
 Solid_AlignToSide:
 		sub.w	d0,obX(a1)				; correct Sonic's position
-		btst	#1,obStatus(a1)
+		btst	#status_in_air_bit,obStatus(a1)
 		bne.s	Solid_SideAir				; branch if Sonic is in the air
-		bset	#5,obStatus(a1)				; make Sonic push object
-		bset	#5,obStatus(a0)				; make object be pushed
+		bset	#status_pushing_bit,obStatus(a1)	; make Sonic push object
+		bset	#status_pushing_bit,obStatus(a0)	; make object be pushed
 		moveq	#1,d4					; return side collision
 		rts
 ; ===========================================================================
@@ -200,7 +206,7 @@ Solid_SideAir:
 
 ; Solid_Ignore:
 Solid_NoCollision:
-		btst	#5,obStatus(a0)				; is Sonic pushing?
+		btst	#status_pushing_bit,obStatus(a0)	; is Sonic pushing?
 		beq.s	Solid_Debug				; if not, branch
 	if FixBugs=0
 		; This causes the infamous "walk-jump bug"
@@ -208,8 +214,8 @@ Solid_NoCollision:
 	endif
 
 Solid_NotPushing:
-		bclr	#5,obStatus(a0)				; clear pushing flag
-		bclr	#5,obStatus(a1)				; clear Sonic's pushing flag
+		bclr	#status_pushing_bit,obStatus(a0)	; clear pushing flag
+		bclr	#status_pushing_bit,obStatus(a1)	; clear Sonic's pushing flag
 
 Solid_Debug:
 		moveq	#0,d4					; return no collision
@@ -252,7 +258,7 @@ Solid_TopBtmAir:
 ; ===========================================================================
 
 Solid_Squash:
-		btst	#1,obStatus(a1)				; is Sonic in the air?
+		btst	#status_in_air_bit,obStatus(a1)		; is Sonic in the air?
 		bne.s	Solid_TopBtmAir				; if yes, branch
 		move.l	a0,-(sp)				; save address of OST of current object to stack
 		movea.l	a1,a0					; temporarily make Sonic the current object
@@ -279,7 +285,7 @@ Solid_Landed:
 		subq.w	#1,obY(a1)				; move Sonic up 1px
 		bsr.w	Plat_NoCheck
 		move.b	#2,obSolid(a0)				; set flag that Sonic is standing on the object
-		bset	#3,obStatus(a0)				; set object's platform flag
+		bset	#status_on_object_bit,obStatus(a0)	; set object's platform flag
 		moveq	#-1,d4					; return top/bottom collision
 		rts
 ; ===========================================================================
