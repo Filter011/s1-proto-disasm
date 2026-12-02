@@ -16,7 +16,7 @@ WaterFeatures:
 		btst	#bitDn,(v_jpadhold1).w			; is down button held?
 		beq.s	.donothing				; if not, return
 		subq.w	#1,(v_bg3scrposy).w			; decrease y position of bg3scrpos
-		cmpi.b	#224-1,(v_hblank_line).w
+		cmpi.b	#screen_height-1,(v_hblank_line).w
 		beq.s	.donothing
 		addq.b	#1,(v_hblank_line).w			; increase hblank line
 

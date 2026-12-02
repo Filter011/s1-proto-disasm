@@ -184,14 +184,14 @@ CBal_Fall:
 		bsr.w	ObjectFall				; make cannonball fall and update position
 	if FixBugs
 		move.w	(v_limitbtm2).w,d0			; get current lower level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has cannonball fallen off the level?
 		blo.s	CBal_Delete				; if yes, delete it
 		bra.w	DisplaySprite
 	else
 		bsr.w	DisplaySprite
 		move.w	(v_limitbtm2).w,d0			; get current lower level boundary
-		addi.w	#224,d0					; add screen height
+		addi.w	#screen_height,d0			; add screen height
 		cmp.w	obY(a0),d0				; has cannonball fallen off the level?
 		blo.s	CBal_Delete				; if yes, delete it
 		rts

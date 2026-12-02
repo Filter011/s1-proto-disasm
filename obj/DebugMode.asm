@@ -133,7 +133,7 @@ Debug_Move:
 		; See above.
 		moveq	#0,d0
 		move.w	(v_limitbtm2).w,d0			; get current bottom level boundary
-		addi.w	#224-1,d0				; add screen height
+		addi.w	#screen_height-1,d0			; add screen height
 		swap	d0					; move to upper word for long comparison
 		cmp.l	d0,d2					; would new Y-position exceed bottom level boundary?
 		blt.s	.chkLeft				; if not, branch
@@ -169,7 +169,7 @@ Debug_Move:
 		; See above. Also, right side lacked any boundary check to begin with.
 		moveq	#0,d0
 		move.w	(v_limitright2),d0			; get current right level boundary
-		addi.w	#320-1,d0				; add screen width
+		addi.w	#screen_width-1,d0			; add screen width
 		swap	d0					; move to upper word for long comparison
 		cmp.l	d0,d3					; would new X-position exceed right level boundary?
 		blt.s	.setNewDebugPosition			; if not, branch

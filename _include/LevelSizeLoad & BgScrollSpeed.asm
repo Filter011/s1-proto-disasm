@@ -76,7 +76,7 @@ LevSz_InitScreenAndPlayerStart:
 		moveq	#0,d1
 		move.w	(a1)+,d1				; load starting X-position
 		move.w	d1,(v_player+obX).w			; set Sonic's position on x-axis
-		subi.w	#320/2,d1				; is Sonic more than 160px from left edge?
+		subi.w	#screen_width/2,d1			; is Sonic more than 160px from left edge?
 		bhs.s	SetScr_WithinLeft			; if yes, branch
 		moveq	#0,d1
 

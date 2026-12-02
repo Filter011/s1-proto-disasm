@@ -131,7 +131,7 @@ Deform_GHZ:
 Deform_LZ:
 		; copy fg & bg x-position to h-scroll table
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_scrposx).w,d0
 		neg.w	d0
 		swap	d0
@@ -178,7 +178,7 @@ Deform_MZ:
 		move.w	(v_bgscrposy).w,(v_bgscrposy_vdp).w
 
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_scrposx).w,d0
 		neg.w	d0
 		swap	d0
@@ -229,7 +229,7 @@ Deform_SLZ:
 ; Bg_Scroll_X: UpdateHscrollBuffer:
 BGScroll_X:
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224/16+1-1,d1
+		move.w	#screen_height/16+1-1,d1
 		move.w	(v_scrposx).w,d0			; get camera x pos
 		neg.w	d0					; make negative
 		swap	d0					; move to high word
@@ -318,7 +318,7 @@ Deform_SZ:
 
 		; calculate background scroll buffer
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_scrposx).w,d0
 		neg.w	d0
 		swap	d0
@@ -339,7 +339,7 @@ Deform_SZ:
 Deform_CWZ:
 		; copy fg & bg x-position to h-scroll table
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	#224-1,d1
+		move.w	#screen_height-1,d1
 		move.w	(v_scrposx).w,d0
 		neg.w	d0
 		swap	d0

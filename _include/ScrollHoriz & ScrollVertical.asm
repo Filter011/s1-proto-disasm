@@ -35,7 +35,7 @@ MoveScreenHoriz:
 		move.w	(v_player+obX).w,d0			; get Sonic's current X-position
 		sub.w	(v_screenposx).w,d0			; d0 = Sonic's distance from left edge of screen
 
-		subi.w	#(320/2)-16,d0				; is distance less than 144px?
+		subi.w	#(screen_width/2)-16,d0			; is distance less than 144px?
 	if FixBugs
 		; Fix horizontal wrap bug (left)
 		blt.s	SH_MoveCameraLeft			; if yes, branch (signed)
@@ -130,13 +130,13 @@ ScrollVertical:
 		move.w	(v_player+obY).w,d0			; get Sonic's current Y-position
 		sub.w	(v_screenposy).w,d0			; d0 = Sonic's distance from top of screen
 
-		btst	#2,(v_player+obStatus).w		; is Sonic rolling?
+		btst	#status_rolling_bit,(v_player+obStatus).w	; is Sonic rolling?
 		beq.s	.checkInAir				; if not, branch
 		subq.w	#sonic_height-sonic_roll_height,d0	; adjust distance for roll height
 
 	; SV_NotRolling:
 	.checkInAir:
-		btst	#1,(v_player+obStatus).w		; is Sonic in-air?
+		btst	#status_in_air_bit,(v_player+obStatus).w	; is Sonic in-air?
 		beq.s	SV_OnGround				; if not, branch
 
 		addi.w	#32,d0					; lower in-air sweet spot is 32px
