@@ -15,7 +15,7 @@ Splats_Index:
 		dc.w	Splats_ChkBounce-Splats_Index		; 4 - trigger zone entered, apply movement and check for floor to bounce
 		dc.w	Splats_FallThroughFloor-Splats_Index	; 6 - special case after hitting lava: phase through floor and despawn on screen exit
 ; ---------------------------------------------------------------------------
- 
+
 Splats_Init:
 		addq.b	#2,obRoutine(a0)			; set to WaitForSonic
 		move.l	#Map_Splats,obMap(a0)			; set maps
@@ -30,10 +30,10 @@ Splats_Init:
 		move.w	#$300,d2				; set trigger zone to start moving to be significantly larger
 		bra.s	Splats_TriggerZoneSet			; skip
 ; ---------------------------------------------------------------------------
- 
+
 Splats_WaitForSonic:
 		move.w	#$E0,d2					; set default (small) trigger zone
- 
+
 Splats_TriggerZoneSet:
 		move.w	#$100,d1				; prepare X velocity to be $100
 		bset	#sprite_xflip_bit,obRender(a0)		; make object face to the right
@@ -43,13 +43,13 @@ Splats_TriggerZoneSet:
 		neg.w	d0					; negate distance
 		neg.w	d1					; negate prepared X velocity
 		bclr	#sprite_xflip_bit,obRender(a0)		; make object face to the left
- 
+
 .chktriggerzonehit:
 		cmp.w	d2,d0					; is Sonic within the trigger zone?
 		bhs.s	Splats_ChkBounce			; if not, bounce in place
 		move.w	d1,obVelX(a0)				; begin moving horizontally
 		addq.b	#2,obRoutine(a0)			; set to .chkbounce
- 
+
 Splats_ChkBounce:
 		bsr.w	ObjectFall				; apply gravity
 		move.b	#1,obFrame(a0)				; set frame to 1 (bouncy, flappy ears)
@@ -66,22 +66,22 @@ Splats_ChkBounce:
 		addq.b	#2,obRoutine(a0)			; set to .fallthroughfloor (makes object fall into lava upon contact)
 		bra.s	.chkwall				; skip
 ; ---------------------------------------------------------------------------
- 
+
 .bounce:
 		add.w	d1,obY(a0)				; fix to floor (add floor difference to Y pos)
 		move.w	#-$400,obVelY(a0)			; bounce up
- 
+
 .chkwall:
 		bsr.w	ChkHitLeftRightWall			; check if object hit a wall to the left or right
 		beq.s	.display				; if not, branch
 		neg.w	obVelX(a0)				; invert X movement direction
 		bchg	#sprite_xflip_bit,obRender(a0)		; invert sprite flip (render flags)
 		bchg	#status_xflip_bit,obStatus(a0)		; invert sprite flip (status flags)
- 
+
 .display:
 		bra.w	RememberState
 ; ---------------------------------------------------------------------------
- 
+
 Splats_FallThroughFloor:
 		bsr.w	ObjectFall				; apply gravity
 
@@ -98,9 +98,8 @@ Splats_FallThroughFloor:
 		rts
 	endif
 ; ---------------------------------------------------------------------------
- 
-sub_D2DA:	; this routine is shared with Yadrin
-ChkHitLeftRightWall:
+
+ChkHitLeftRightWall:	; this routine is shared with Yadrin
 		move.w	(v_framecount).w,d0			; get frame counter
 		add.w	d7,d0					; add object object enumerator from RAM
 		andi.w	#3,d0					; and by 3 (effectively makes it so it's only checked every 4 frames, presumably for performance reasons)
@@ -112,18 +111,18 @@ ChkHitLeftRightWall:
 		bsr.w	ObjHitWallRight				; get distance to nearest right wall
 		tst.w	d1					; did object hit wall?
 		bpl.s	.nowallhit				; if not, branch
- 
+
 .wallhit:
 		moveq	#1,d0					; set Z-flag (wall touched)
 		rts
 ; ---------------------------------------------------------------------------
- 
+
 .chkleftwall:
 		not.w	d3					; invert object width to make it work for left wall col
 		bsr.w	ObjHitWallLeft				; get distance to nearest left wall
 		tst.w	d1					; did object hit wall?
 		bmi.s	.wallhit				; if yes, branch
- 
+
 .nowallhit:
 		moveq	#0,d0					; clear Z-flag (wall not touched)
 		rts
