@@ -318,7 +318,7 @@ SetupValues:	dc.l $8000					; VDP register start number
 ; ---------------------------------------------------------------------------
 
 GameProgram:
-		btst	#6,(expansion_control).l		; has port C been initialized?
+		btst	#bitTH,(expansion_control).l		; has port C been initialized?
 		beq.s	CheckSumCheck				; if not, branch
 		cmpi.l	#"init",(v_init).w			; has checksum routine already run?
 		beq.w	GameInit				; if yes, branch
@@ -348,7 +348,7 @@ CheckSumOk:
 		dbf	d6,.clearRAM				; loop until done
 
 		move.b	(console_version).l,d0			; get hardware information from console
-		andi.b	#%11000000,d0				; filter to only overseas flag and PAL flag
+		andi.b	#sys_overseas|sys_pal,d0		; filter to only overseas flag and PAL flag
 		move.b	d0,(v_megadrive).w			; store region settings
 
 		move.w	#1,(v_unused12).w			; set an unused flag to 1
@@ -586,7 +586,7 @@ VBlank:
 		; Wait here in a loop doing nothing for a while. This seems to be a pretty harsh attempt
 		; to push CRAM dots outside of the visible view area, due to Sonic 1 not using all
 		; the available screen space PAL offers, as they would otherwise be seen at the bottom.
-		btst	#6,(v_megadrive).w			; are we on a PAL machine?
+		btst	#sys_pal_bit,(v_megadrive).w		; are we on a PAL machine?
 		beq.s	.notPAL					; if not, branch
 		move.w	#$700,d0				; intentionally lag the control port to move the CRAM dots on PAL machines
 	.waitPAL:
@@ -594,10 +594,10 @@ VBlank:
 
 .notPAL:
 		move.b	(v_vblank_routine).w,d0			; copy specified VBlank routine to d0
-		move.b	#id_VBlank_00,(v_vblank_routine).w		; reset actual routine to return
+		move.b	#id_VBlank_00,(v_vblank_routine).w	; reset actual routine to return
 		move.w	#1,(f_hblank).w				; set HInt flag (unused)
 		andi.w	#$3E,d0					; mask out irrelevant bits in VBlank routine
-		move.w	VBlank_Index(pc,d0.w),d0			; load address to relevant VBlank routine
+		move.w	VBlank_Index(pc,d0.w),d0		; load address to relevant VBlank routine
 		jsr	VBlank_Index(pc,d0.w)			; jump to VBlank routine and then return here
 
 VBlank_Exit:
@@ -866,7 +866,7 @@ HBlank2:
 JoypadInit:
 		stopZ80						; request Z80 stop on
 		waitZ80						; wait until it has stopped
-		moveq	#$40,d0					; prepare initialise value
+		moveq	#portTH,d0				; prepare initialise value
 		move.b	d0,(port_1_control).l			; init port 1 (joypad 1)
 		move.b	d0,(port_2_control).l			; init port 2 (joypad 2)
 		move.b	d0,(expansion_control).l		; init port 3 (expansion/extra)
@@ -898,7 +898,7 @@ ReadJoypads:
 		lsl.b	#2,d0					; move A and Start to topmost bits
 		andi.b	#%11000000,d0				; clear all other inputs from the poll
 
-		move.b	#$40,(a1)				; read D-Pad, B, and C input (TH poll high)
+		move.b	#portTH,(a1)				; read D-Pad, B, and C input (TH poll high)
 		nop						; wait a bit
 		nop						; ''
 		move.b	(a1),d1					; write D-Pad, B, and C input states to d1
