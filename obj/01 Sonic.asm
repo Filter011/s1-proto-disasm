@@ -1477,18 +1477,18 @@ Sonic_ResetOnFloor:
 Sonic_Debug_Numbers:
 		lea	(v_debugnumxpos).w,a1			; load Debug Number X position slot
 		move.w	obX(a0),d0				; get Sonic's X position
-		bsr.w	.write
+		bsr.w	.write					; write the 16-bit value
 		lea	(v_debugnumypos).w,a1			; load Debug Number Y position slot
 		move.w	obY(a0),d0				; get Sonic's Y position
-		bsr.w	.write
+		bsr.w	.write					; write the 16-bit value
 		lea	(v_debugnuminertia).w,a1		; load Debug Number inertia slot
 		move.w	obInertia(a0),d0			; get Sonic's inertia
-		bsr.w	.write
+		bsr.w	.write					; write the 16-bit value
 		rts
 ; ===========================================================================
 
 .write:
-		swap	d0					; swap words
+		swap	d0					; swap the high word and the low word
 
 .slot:		set	0					; set initial slot to 0
 
