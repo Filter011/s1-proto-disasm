@@ -16,11 +16,11 @@ LevelDataLoad:
 	; --- 16x16 Block Mappings ---
 		movea.l	(a2)+,a0				; get 16x16 data pointer from level header
 		lea	(v_16x16).w,a4				; set target RAM buffer for 16x16 mappings
-		move.w	#(v_16x16_end-v_16x16)/4-1,d0
+		move.w	#(v_16x16_end-v_16x16)/4-1,d0		; set size of RAM buffer to write to
 
 	.loadBlocks:
-		move.l	(a0)+,(a4)+
-		dbf	d0,.loadBlocks
+		move.l	(a0)+,(a4)+				; write blocks to RAM
+		dbf	d0,.loadBlocks				; loop until all blocks have been written to
 
 	; --- 256x256 Chunk Mappings ---
 		movea.l	(a2)+,a0				; get 256x256 chunk data pointer from level header
