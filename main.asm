@@ -621,22 +621,22 @@ __LABEL__:	label	*-VBlank_Index
 		dc.w	vblankmode-VBlank_Index
 		endm
 
-id_VBlank_00:	vbptr	VBlank_00				; $00 - (return to caller)
-id_VBlank_02:	vbptr	VBlank_02				; $02 - Sega Screen
-id_VBlank_04:	vbptr	VBlank_04				; $04 - Title Screen
-id_VBlank_06:	vbptr	VBlank_06				; $06 - (unused)
-id_VBlank_08:	vbptr	VBlank_08				; $08 - Levels, Demos
-id_VBlank_0A:	vbptr	VBlank_0A				; $0A - Special Stage
-id_VBlank_0C:	vbptr	VBlank_0C				; $0C - Title Cards
-id_VBlank_0E:	vbptr	VBlank_0E				; $0E - (unused)
-id_VBlank_10:	vbptr	VBlank_10				; $10 - Paused
-id_VBlank_12:	vbptr	VBlank_12				; $12 - Palette Fade
+id_VBlank_00:		vbptr	VBlank_00			; $00 - (return to caller)
+id_VBlank_Sega:		vbptr	VBlank_Sega			; $02 - Sega Screen
+id_VBlank_Title:	vbptr	VBlank_Title			; $04 - Title Screen
+id_VBlank_06:		vbptr	VBlank_06			; $06 - (unused)
+id_VBlank_Levels:	vbptr	VBlank_Levels			; $08 - Levels, Demos
+id_VBlank_SpecialStage:	vbptr	VBlank_SpecialStage		; $0A - Special Stage
+id_VBlank_TitleCards:	vbptr	VBlank_TitleCards		; $0C - Title Cards
+id_VBlank_0E:		vbptr	VBlank_0E			; $0E - (unused)
+id_VBlank_Paused:	vbptr	VBlank_Paused			; $10 - Paused
+id_VBlank_PaletteFade:	vbptr	VBlank_PaletteFade		; $12 - Palette Fade
 ; ===========================================================================
 ; ---------------------------------------------------------------------------
 ; VBlank 02 - Sega Screen
 ; ---------------------------------------------------------------------------
 
-VBlank_02:
+VBlank_Sega:
 		bsr.w	VBlank_StandardTransfers		; do standard screen transfers
 		tst.w	(v_generictimer).w			; is generic timer set?
 		beq.w	.end					; if not, branch
@@ -648,7 +648,7 @@ VBlank_02:
 ; VBlank 04 - Title Screen, Level Select
 ; ---------------------------------------------------------------------------
 
-VBlank_04:
+VBlank_Title:
 		bsr.w	VBlank_StandardTransfers		; do standard screen transfers
 		bsr.w	LoadTilesAsYouMove_BGOnly		; update background tiles as title screen scrolls
 		bsr.w	ProcessPLC_9Tiles			; decompress up to 9 Nemesis-compressed tiles
@@ -671,16 +671,16 @@ VBlank_06:
 ; VBlank 10 - While game is paused
 ; ---------------------------------------------------------------------------
 
-VBlank_10:
+VBlank_Paused:
 		cmpi.b	#id_Special,(v_gamemode).w		; is game on special stage?
-		beq.w	VBlank_0A				; if yes, branch
+		beq.w	VBlank_SpecialStage			; if yes, branch
 		; fall-through...
 
 ; ---------------------------------------------------------------------------
 ; VBlank 08 - Levels and Demos
 ; ---------------------------------------------------------------------------
 
-VBlank_08:
+VBlank_Levels:
 		bsr.w	ReadJoypads				; read joypads and update buffered inputs in RAM
 		stopZ80						; request Z80 stop
 		waitZ80						; wait until Z80 has stopped
@@ -724,7 +724,7 @@ VBlank_08:
 ; VBlank 0A - Special Stages
 ; ---------------------------------------------------------------------------
 
-VBlank_0A:
+VBlank_SpecialStage:
 		bsr.w	ReadJoypads				; read joypads and update buffered inputs in RAM
 		stopZ80						; request Z80 stop
 		waitZ80						; wait until Z80 has stopped
@@ -751,7 +751,7 @@ VBlank_0A:
 ; VBlank 0C - While title cards are displayed (Levels)
 ; ---------------------------------------------------------------------------
 
-VBlank_0C:
+VBlank_TitleCards:
 		bsr.w	ReadJoypads				; read joypads and update buffered inputs in RAM
 		stopZ80						; request Z80 stop
 		waitZ80						; wait until Z80 has stopped
@@ -787,7 +787,7 @@ VBlank_0E:
 ; VBlank 12 - During palette fades
 ; ---------------------------------------------------------------------------
 
-VBlank_12:
+VBlank_PaletteFade:
 		bsr.w	VBlank_StandardTransfers		; do standard screen transfers
 		bra.w	ProcessPLC_9Tiles			; decompress up to 9 Nemesis-compressed tiles
 ; ===========================================================================
@@ -1525,7 +1525,7 @@ GM_Sega:
 ; ---------------------------------------------------------------------------
 
 Sega_MainLoop:
-		move.b	#id_VBlank_02,(v_vblank_routine).w	; set VBlank routine to $02
+		move.b	#id_VBlank_Sega,(v_vblank_routine).w	; set VBlank routine to $02
 		bsr.w	WaitForVBlank				; wait for VBlank to finish
 		bsr.w	PalCycle_Sega				; run sega logo palette cycle
 		tst.w	(v_generictimer).w			; has generic timer reached zero?
@@ -1645,7 +1645,7 @@ Tit_LoadText:
 ; ---------------------------------------------------------------------------
 
 Tit_MainLoop:
-		move.b	#id_VBlank_04,(v_vblank_routine).w	; set VBlank routine to $04
+		move.b	#id_VBlank_Title,(v_vblank_routine).w	; set VBlank routine to $04
 		bsr.w	WaitForVBlank				; wait for VBlank to finish
 		bsr.w	ExecuteObjects				; execute title screen objects
 		bsr.w	DeformLayers				; run background deformation
@@ -1679,7 +1679,7 @@ Tit_EnterLevelSelect:
 	if FixBugs
 		; Fix the level selects graphics bug
 		; https://info.sonicretro.org/SCHG_How-to:Fix_the_Level_Select_graphics_bug
-		move.b	#id_VBlank_04,(v_vblank_routine).w	; set VBlank routine to $04
+		move.b	#id_VBlank_Title,(v_vblank_routine).w	; set VBlank routine to $04
 		bsr.w	WaitForVBlank				; run VBlank one extra frame to prevent graphical glitches
 	endif
 
@@ -1703,7 +1703,7 @@ Tit_EnterLevelSelect:
 ; ---------------------------------------------------------------------------
 
 LevelSelect:
-		move.b	#id_VBlank_04,(v_vblank_routine).w	; set VBlank routine to $04
+		move.b	#id_VBlank_Title,(v_vblank_routine).w	; set VBlank routine to $04
 		bsr.w	WaitForVBlank				; wait for VBlank to finish
 		bsr.w	LevSelControls				; update selected line if necessary
 		bsr.w	RunPLC					; run any potential PLC
@@ -1807,7 +1807,7 @@ GotoDemo:	; wait half a second on the final frame of Sonic's finger wagging befo
 
 ; loc_27FE:
 GotoDemo_PreDelayLoop:
-		move.b	#id_VBlank_04,(v_vblank_routine).w	; set VBlank routine to $04
+		move.b	#id_VBlank_Title,(v_vblank_routine).w	; set VBlank routine to $04
 		bsr.w	WaitForVBlank				; wait for VBlank to finish
 		bsr.w	DeformLayers				; run background deformation
 		bsr.w	PaletteCycle				; run normal palette cycle routine (this briefly uses GHZ's cycle)
@@ -2178,7 +2178,7 @@ Level_NoPLC:
 ; ---------------------------------------------------------------------------
 
 Level_TtlCardLoop: ; move in title cards, stay on them until PLCs have finished
-		move.b	#id_VBlank_0C,(v_vblank_routine).w ; set VBlank routine to $0C
+		move.b	#id_VBlank_TitleCards,(v_vblank_routine).w ; set VBlank routine to $0C
 		bsr.w	WaitForVBlank				; wait until VBlank has finished
 		bsr.w	ExecuteObjects				; execute title cards object
 		bsr.w	BuildSprites				; build sprites to show title cards
@@ -2299,7 +2299,7 @@ Level_CheckTtlCard:
 		subq.b	#1,(v_btnpushtime2).w			; subtract 1 from demo key pressduration
 		move.w	#1800,(v_generictimer).w		; run regular demos for 30 seconds
 
-		move.b	#id_VBlank_08,(v_vblank_routine).w	; set VBlank routine to $08
+		move.b	#id_VBlank_Levels,(v_vblank_routine).w	; set VBlank routine to $08
 		bsr.w	WaitForVBlank				; wait until VBlank has finished
 
 		move.w	#$202F,(v_pfade_start).w		; set to fade in 2nd, 3rd & 4th palette lines
@@ -2319,7 +2319,7 @@ Level_CheckTtlCard:
 
 Level_MainLoop:
 		bsr.w	PauseGame				; handle pausing the game when pressing start
-		move.b	#id_VBlank_08,(v_vblank_routine).w	; set VBlank routine to $08
+		move.b	#id_VBlank_Levels,(v_vblank_routine).w	; set VBlank routine to $08
 		bsr.w	WaitForVBlank				; wait until VBlank has finished
 		addq.w	#1,(v_framecount).w			; add 1 to level timer
 
@@ -2376,7 +2376,7 @@ Level_FadeDemo:
 		move.w	#$003F,(v_pfade_start).w		; set palette fade-out position and size
 
 Level_FDLoop:
-		move.b	#id_VBlank_08,(v_vblank_routine).w	; set VBlank routine to $08
+		move.b	#id_VBlank_Levels,(v_vblank_routine).w	; set VBlank routine to $08
 		bsr.w	WaitForVBlank				; wait until VBlank has finished
 		bsr.w	MoveSonicInDemo				; continue updating demo controls during fade-out
 		bsr.w	ExecuteObjects				; continue executing objects during fade-out
@@ -2674,7 +2674,7 @@ GM_Special:
 
 SS_MainLoop:
 		bsr.w	PauseGame				; handle pausing the game when pressing start
-		move.b	#id_VBlank_0A,(v_vblank_routine).w
+		move.b	#id_VBlank_SpecialStage,(v_vblank_routine).w
 		bsr.w	WaitForVBlank				; wait until VBlank has finished
 		bsr.w	MoveSonicInDemo				; simulate controls in demos (immediately returns outside demos)
 		move.w	(v_jpadhold1).w,(v_jpadhold2).w		; copy controller 1 inputs to Sonic player object inputs

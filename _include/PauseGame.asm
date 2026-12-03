@@ -19,7 +19,7 @@ PauseGame:
 
 ; Pause_Loop:
 .pauseLoop:
-		move.b	#id_VBlank_10,(v_vblank_routine).w	; run routine $10 in VBlank
+		move.b	#id_VBlank_Paused,(v_vblank_routine).w	; run routine $10 in VBlank
 		bsr.w	WaitForVBlank				; wait until VBlank has finished
 
 		btst	#bitA,(v_jpadpress1).w			; is button A pressed?

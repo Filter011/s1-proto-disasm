@@ -1608,7 +1608,7 @@ Sonic_HandleDeath:
 	if FixBugs
 		; Fix the death boundary bug
 		; https://info.sonicretro.org/SCHG_How-to:Fix_the_death_boundary_bug
-		move.w	(v_scrposy).w,d0			; get current Y screen position
+		move.w	(v_screenposy).w,d0			; get current Y screen position
 		addi.w	#$100,d0				; go $100 pixels lower
 		cmp.w	obY(a0),d0				; has Sonic's death animation gone below the screen?
 		bge.w	.return					; if not, branch
