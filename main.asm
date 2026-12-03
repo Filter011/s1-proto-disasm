@@ -703,7 +703,7 @@ VBlank_08:
 		startZ80					; restart Z80
 		bsr.w	LoadTilesAsYouMove			; update level tiles while screen is moving
 		jsr	(AnimateLevelGfx).l			; updated animated tiles
-		jsr	(UpdateHUD).l				; update HUD data
+		jsr	(HUD_Update).l				; update HUD data
 		bsr.w	ProcessPLC_3Tiles			; decompress up to 3 Nemesis-compressed tiles (instead of the usual 9)
 		moveq	#0,d0
 		move.b	(v_lvlcount).w,d0			; get level counter
@@ -765,9 +765,9 @@ VBlank_0C:
 	.nochg:
 
 		startZ80					; restart Z80
-		bsr.w	LoadTilesAsYouMove
-		jsr	(AnimateLevelGfx).l
-		jsr	(UpdateHUD).l
+		bsr.w	LoadTilesAsYouMove			; update level tiles while screen is moving
+		jsr	(AnimateLevelGfx).l			; updated animated tiles
+		jsr	(HUD_Update).l				; update HUD data
 		bsr.w	ProcessPLC_9Tiles			; decompress up to 9 Nemesis-compressed tiles
 		rts
 ; ===========================================================================
@@ -1615,7 +1615,7 @@ Tit_LoadText:
 
 		lea	(vdp_control_port).l,a5			; set VDP control port
 		lea	(vdp_data_port).l,a6			; set VDP data port
-		lea	(v_bgscrposx).w,a3			; get current background X position
+		lea	(v_bgscreenposx).w,a3			; get current background X position
 		lea	(v_lvllayout_bg).w,a4			; get location in level layout RAM where background is stored
 		move.w	#$4000+(vram_bg-vram_fg),d2		; =$6000 (VRAM write command $4000 + nametable start address relative to vram_fg)
 		bsr.w	DrawChunks				; draw initial background layer
@@ -2163,7 +2163,7 @@ Level_NoPLC:
 		move.w	#vreg_bgcolor|2<<4|0,(a6)		; set background colour (line 3; colour 0)
 
 		clearRAM v_objspace				; clear object RAM
-		clearRAM v_misc_variables			; clear various miscellaneous RAM
+		clearRAM v_levelvariables			; clear level variables RAM (camera position, etc.)
 		clearRAM v_timingandscreenvariables		; clear various timing and screen RAM (for animated tiles, etc.)
 
 		moveq	#palid_Sonic,d0				; load Sonic's palette...
@@ -2593,7 +2593,7 @@ SignpostArtLoad:
 		beq.s	.return					; if yes, don't load art (due to the boss fight)
 
 	.isMZ3:
-		move.w	(v_scrposx).w,d0			; get current X-camera position
+		move.w	(v_screenposx).w,d0			; get current X-camera position
 		move.w	(v_limitright2).w,d1			; get right level boundary
 		subi.w	#$100,d1				; check for $100 pixels before the right boundary
 		cmp.w	d1,d0					; has Sonic reached the right edge of the level?
@@ -2631,7 +2631,7 @@ GM_Special:
 		bsr.w	SS_BGLoad				; load background clouds/bubbles/birds/fish mappings
 
 		clearRAM v_objspace				; clear object RAM space
-		clearRAM v_misc_variables			; clear various level variables
+		clearRAM v_levelvariables			; clear various level variables
 		clearRAM v_timingandscreenvariables		; clear various timing variables
 		clearRAM v_ngfx_buffer				; clear Nemesis decompression buffer
 
@@ -2639,8 +2639,8 @@ GM_Special:
 		bsr.w	PalLoad_Fade				; ...into the palette fade-in buffer
 		jsr	(SS_Load).l				; load SS layout data
 
-		move.l	#0,(v_scrposx).w			; reset X-camera position
-		move.l	#0,(v_scrposy).w			; reset Y-camera position
+		move.l	#0,(v_screenposx).w			; reset X-camera position
+		move.l	#0,(v_screenposy).w			; reset Y-camera position
 		move.b	#id_SonicSpecial,(v_player).w		; load special stage Sonic object
 		move.w	#$458,(v_player+obX).w
 		move.w	#$4A0,(v_player+obY).w

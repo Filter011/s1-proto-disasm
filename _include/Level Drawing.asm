@@ -10,13 +10,13 @@ LoadTilesAsYouMove_BGOnly:
 		lea	(vdp_data_port).l,a6			; load VDP data port
 
 		lea	(v_bg1_scroll_flags).w,a2		; load background draw flags
-		lea	(v_bgscrposx).w,a3			; load background position data
+		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
 		move.w	#$4000+vram_bg-vram_fg,d2		; prepare VDP $E000 (BG plane) VRAM setting
 		bsr.w	DrawBG_Top				; draw the top section of the BG
 
 		lea	(v_bg2_scroll_flags).w,a2		; load background draw flags
-		lea	(v_bg2scrposx).w,a3			; load background position data
+		lea	(v_bg2screenposx).w,a3			; load background position data
 		bra.w	DrawBG_Bottom				; draw the bottom section of the BG
 ; End of function LoadTilesAsYouMove_BGOnly
 
@@ -34,18 +34,18 @@ LoadTilesAsYouMove:
 
 		; First, update the background
 		lea	(v_bg1_scroll_flags).w,a2		; load background draw flags
-		lea	(v_bgscrposx).w,a3			; load background position data
+		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
 		move.w	#$4000+vram_bg-vram_fg,d2		; prepare VDP $E000 (BG plane) VRAM setting
 		bsr.w	DrawBG_Top				; draw the top section of the BG
 
 		lea	(v_bg2_scroll_flags).w,a2		; load background draw flags
-		lea	(v_bg2scrposx).w,a3			; load background position data
+		lea	(v_bg2screenposx).w,a3			; load background position data
 		bsr.w	DrawBG_Bottom				; draw the bottom section of the BG
 
 		; Then, update the foreground
 		lea	(v_fg_scroll_flags).w,a2		; load foreground draw flags
-		lea	(v_scrposx).w,a3			; load foreground position data
+		lea	(v_screenposx).w,a3			; load foreground position data
 		lea	(v_lvllayout_fg).w,a4			; load foreground layout
 		move.w	#$4000,d2				; prepare VDP $C000 (FG plane) VRAM setting
 
@@ -708,14 +708,14 @@ LoadTilesFromStart:
 
 	; --- Foreground ---
 
-		lea	(v_scrposx).w,a3			; load foreground position data
+		lea	(v_screenposx).w,a3			; load foreground position data
 		lea	(v_lvllayout_fg).w,a4			; load foreground layout
 		move.w	#$4000,d2				; prepare VDP $C000 (FG plane) VRAM setting
 		bsr.s	DrawChunks				; draw level data to FG plane ($C000)
 
 	; --- Background ---
 
-		lea	(v_bgscrposx).w,a3			; load background position data
+		lea	(v_bgscreenposx).w,a3			; load background position data
 		lea	(v_lvllayout_bg).w,a4			; load background layout
 		move.w	#$4000+vram_bg-vram_fg,d2		; prepare VDP $E000 (BG plane) VRAM setting
 		; fall-through to DrawChunks to draw level data to BG plane ($E000)...
@@ -746,7 +746,7 @@ DrawChunks:
 ; ===========================================================================
 
 loc_47D8:
-		lea	(v_bg3scrposx).w,a3			; load position data
+		lea	(v_bg3screenposx).w,a3			; load position data
 		move.w	#$4000+vram_bg-vram_fg,d2		; prepare VDP $E000 (BG plane) VRAM setting
 		move.w	#176,d4					; start Y position at 176 (outside of screen)
 		moveq	#((screen_height-176)/16)-1,d6		; set number of blocks strips to draw

@@ -6,12 +6,12 @@
 DeformLayers:
 		tst.b	(f_nobgscroll).w			; is scrolling disabled?
 		bne.s	loc_3E18				; if so, branch
-		tst.b	(f_rst_hscroll).w
+		tst.b	(f_hscroll).w
 		bne.w	loc_4258
 		bsr.w	ScrollHoriz				; update camera position & redraw flags
 
 loc_3E08:
-		tst.b	(f_rst_vscroll).w
+		tst.b	(f_vscroll).w
 		bne.w	loc_4276
 		bsr.w	ScrollVertical
 
@@ -19,12 +19,12 @@ loc_3E14:
 		bsr.w	DynamicLevelEvents			; update level boundaries, load bosses etc.
 
 loc_3E18:
-		move.w	(v_scrposx).w,(v_scrposx_vdp).w
-		move.w	(v_scrposy).w,(v_scrposy_vdp).w
-		move.w	(v_bgscrposx).w,(v_bgscrposx_vdp).w
-		move.w	(v_bgscrposy).w,(v_bgscrposy_vdp).w
-		move.w	(v_bg3scrposx).w,(v_bg3scrposx_vdp).w
-		move.w	(v_bg3scrposy).w,(v_bg3scrposy_vdp).w
+		move.w	(v_screenposx).w,(v_scrposx_vdp).w
+		move.w	(v_screenposy).w,(v_scrposy_vdp).w
+		move.w	(v_bgscreenposx).w,(v_bgscrposx_vdp).w
+		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
+		move.w	(v_bg3screenposx).w,(v_bg3scrposx_vdp).w
+		move.w	(v_bg3screenposy).w,(v_bg3scrposy_vdp).w
 
 		moveq	#0,d0
 		move.b	(v_zone).w,d0				; get zone number
@@ -63,27 +63,27 @@ Deform_GHZ:
 
 		; calculate y position
 		lea	(v_hscrolltablebuffer).w,a1
-		move.w	(v_scrposy).w,d0			; get camera pos
+		move.w	(v_screenposy).w,d0			; get camera pos
 		andi.w	#$7FF,d0				; maximum $7FF
 		lsr.w	#5,d0					; divide by $20
 		neg.w	d0
 		addi.w	#$26,d0
-		move.w	d0,(v_bg2scrposy).w			; update bg y pos
+		move.w	d0,(v_bg2screenposy).w			; update bg y pos
 		move.w	d0,d4
 		bsr.w	BGScroll_YAbsolute			; update bg y pos and set redraw flags
-		move.w	(v_bgscrposy).w,(v_bgscrposy_vdp).w
+		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
 
 		; clouds and distant mountains
 		move.w	#112-1,d1
 		sub.w	d4,d1
-		move.w	(v_scrposx).w,d0			; use regular camera X-position as input
+		move.w	(v_screenposx).w,d0			; use regular camera X-position as input
 		cmpi.b	#id_Title,(v_gamemode).w		; are we on the title screen?
 		bne.s	.not_title				; if not, branch
 		moveq	#0,d0					; force FB X-position to 0 at all times (to keep Title Screen emblem in place)
 	.not_title:
 		neg.w	d0
 		swap	d0
-		move.w	(v_bgscrposx).w,d0
+		move.w	(v_bgscreenposx).w,d0
 		neg.w	d0
 	.loop_clouds:
 		move.l	d0,(a1)+
@@ -91,16 +91,16 @@ Deform_GHZ:
 
 		; hills and waterfalls
 		move.w	#40-1,d1
-		move.w	(v_bg2scrposx).w,d0
+		move.w	(v_bg2screenposx).w,d0
 		neg.w	d0
 	.hillLoop:						; hills & waterfalls (40px)
 		move.l	d0,(a1)+
 		dbf	d1,.hillLoop
 
 		; water
-		move.w	(v_bg2scrposx).w,d0
+		move.w	(v_bg2screenposx).w,d0
 		addi.w	#0,d0
-		move.w	(v_scrposx).w,d2
+		move.w	(v_screenposx).w,d2
 		addi.w	#-$200,d2
 		sub.w	d0,d2
 		ext.l	d2
@@ -132,10 +132,10 @@ Deform_LZ:
 		; copy fg & bg x-position to h-scroll table
 		lea	(v_hscrolltablebuffer).w,a1
 		move.w	#screen_height-1,d1
-		move.w	(v_scrposx).w,d0
+		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
-		move.w	(v_bgscrposx).w,d0
+		move.w	(v_bgscreenposx).w,d0
 		move.w	#0,d0
 		neg.w	d0
 
@@ -164,7 +164,7 @@ Deform_MZ:
 
 		; calculate y position of background
 		move.w	#512,d0					; start with 512px, ignoring 2 chunks
-		move.w	(v_scrposy).w,d1
+		move.w	(v_screenposy).w,d1
 		subi.w	#456,d1
 		bcs.s	.noYscroll				; branch if v_screenposy < 456
 		move.w	d1,d2
@@ -173,16 +173,16 @@ Deform_MZ:
 		asr.w	#2,d1
 		add.w	d1,d0					; d0 = 512+((v_screenposy-456)*0.75) = (v_screenposy*0.75)+170
 	.noYscroll:
-		move.w	d0,(v_bg2scrposy).w
+		move.w	d0,(v_bg2screenposy).w
 		bsr.w	BGScroll_YAbsolute
-		move.w	(v_bgscrposy).w,(v_bgscrposy_vdp).w
+		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
 
 		lea	(v_hscrolltablebuffer).w,a1
 		move.w	#screen_height-1,d1
-		move.w	(v_scrposx).w,d0
+		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
-		move.w	(v_bgscrposx).w,d0
+		move.w	(v_bgscreenposx).w,d0
 		neg.w	d0
 
 	.loop_hscroll:
@@ -204,11 +204,11 @@ Deform_SLZ:
 		ext.l	d5
 		asl.l	#7,d5
 		bsr.w	BGScroll_Y
-		move.w	(v_bgscrposy).w,(v_bgscrposy_vdp).w
+		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
 		bsr.w	Deform_SLZ_2
 
 		lea	(v_bgscroll_buffer).w,a2
-		move.w	(v_bgscrposy).w,d0
+		move.w	(v_bgscreenposy).w,d0
 		move.w	d0,d2					; d2 = v_bgscrposy
 		subi.w	#$C0,d0
 		andi.w	#$3F0,d0
@@ -230,7 +230,7 @@ Deform_SLZ:
 BGScroll_X:
 		lea	(v_hscrolltablebuffer).w,a1
 		move.w	#screen_height/16+1-1,d1
-		move.w	(v_scrposx).w,d0			; get camera x pos
+		move.w	(v_screenposx).w,d0			; get camera x pos
 		neg.w	d0					; make negative
 		swap	d0					; move to high word
 		andi.w	#$F,d2					; read low nybble of bg y pos
@@ -252,7 +252,7 @@ BGScroll_X:
 Deform_SLZ_2:
 		; calculate background scroll buffer
 		lea	(v_bgscroll_buffer).w,a1
-		move.w	(v_scrposx).w,d2
+		move.w	(v_screenposx).w,d2
 		neg.w	d2
 		move.w	d2,d0
 		asr.w	#3,d0
@@ -314,15 +314,15 @@ Deform_SZ:
 		asl.l	#1,d5
 		add.l	d1,d5					; multiply by $30
 		bsr.w	BGScroll_XY
-		move.w	(v_bgscrposy).w,(v_bgscrposy_vdp).w
+		move.w	(v_bgscreenposy).w,(v_bgscrposy_vdp).w
 
 		; calculate background scroll buffer
 		lea	(v_hscrolltablebuffer).w,a1
 		move.w	#screen_height-1,d1
-		move.w	(v_scrposx).w,d0
+		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
-		move.w	(v_bgscrposx).w,d0
+		move.w	(v_bgscreenposx).w,d0
 		neg.w	d0
 
 	.loop_hscroll:
@@ -340,10 +340,10 @@ Deform_CWZ:
 		; copy fg & bg x-position to h-scroll table
 		lea	(v_hscrolltablebuffer).w,a1
 		move.w	#screen_height-1,d1
-		move.w	(v_scrposx).w,d0
+		move.w	(v_screenposx).w,d0
 		neg.w	d0
 		swap	d0
-		move.w	(v_bgscrposx).w,d0
+		move.w	(v_bgscreenposx).w,d0
 		move.w	#0,d0
 		neg.w	d0
 

@@ -44,7 +44,7 @@ Sonic_Main:	; Routine 0
 ; Obj01_Control:
 Sonic_Control:	; Routine 2
 		andi.w	#$7FF,obY(a0)				; limit Sonic's Y-position to the max level height
-		andi.w	#$7FF,(v_scrposy).w			; limit the screen's Y-position to the max level height
+		andi.w	#$7FF,(v_screenposy).w			; limit the screen's Y-position to the max level height
 		tst.w	(f_debugmode).w				; is debug cheat enabled?
 		beq.s	.nodebug				; if not, branch
 		btst	#bitB,(v_jpadpress2).w			; is button B pressed?

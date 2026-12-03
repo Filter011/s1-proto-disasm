@@ -21,7 +21,7 @@ DynamicLevelEvents:
 		sub.w	(v_limitbtm2).w,d0
 		beq.s	.keep_boundary				; branch if boundary is where it should be
 		bhs.s	.move_boundary_down			; branch if new boundary is below current one
-		move.w	(v_scrposy).w,(v_limitbtm2).w		; match boundary to camera
+		move.w	(v_screenposy).w,(v_limitbtm2).w	; match boundary to camera
 		andi.w	#$FFFE,(v_limitbtm2).w			; round down to nearest 2px
 		neg.w	d1
 
@@ -83,7 +83,7 @@ DLE_GHZ1:
 	endif
 
 		move.w	#$300,(v_limitbtm1).w			; initial boundary
-		cmpi.w	#$1780,(v_scrposx).w
+		cmpi.w	#$1780,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $1780
 
 		move.w	#$400,(v_limitbtm1).w			; set lower y-boundary
@@ -96,15 +96,15 @@ DLE_GHZ1:
 
 DLE_GHZ2:
 		move.w	#$300,(v_limitbtm1).w
-		cmpi.w	#$ED0,(v_scrposx).w
+		cmpi.w	#$ED0,(v_screenposx).w
 		blo.s	.exit
 
 		move.w	#$200,(v_limitbtm1).w
-		cmpi.w	#$1600,(v_scrposx).w
+		cmpi.w	#$1600,(v_screenposx).w
 		blo.s	.exit
 
 		move.w	#$400,(v_limitbtm1).w
-		cmpi.w	#$1D60,(v_scrposx).w
+		cmpi.w	#$1D60,(v_screenposx).w
 		blo.s	.exit
 
 		move.w	#$300,(v_limitbtm1).w
@@ -129,25 +129,25 @@ DLE_GHZ3_Index:
 
 DLE_GHZ3_Main:
 		move.w	#$300,(v_limitbtm1).w
-		cmpi.w	#$380,(v_scrposx).w
+		cmpi.w	#$380,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $380
 
 		move.w	#$310,(v_limitbtm1).w
-		cmpi.w	#$960,(v_scrposx).w
+		cmpi.w	#$960,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $960
 
-		cmpi.w	#$280,(v_scrposy).w
+		cmpi.w	#$280,(v_screenposy).w
 		blo.s	.final_section				; branch if camera is above $280
 
 		move.w	#$400,(v_limitbtm1).w
-		cmpi.w	#$1380,(v_scrposx).w
+		cmpi.w	#$1380,(v_screenposx).w
 		bhs.s	.skip_underground			; branch if camera is right of $1380
 
 		move.w	#$4C0,(v_limitbtm1).w
 		move.w	#$4C0,(v_limitbtm2).w
 
 	.skip_underground:
-		cmpi.w	#$1700,(v_scrposx).w
+		cmpi.w	#$1700,(v_screenposx).w
 		bhs.s	.final_section				; branch if camera is right of $1700
 
 	.exit:
@@ -161,12 +161,12 @@ DLE_GHZ3_Main:
 ; ===========================================================================
 
 DLE_GHZ3_Boss:
-		cmpi.w	#$960,(v_scrposx).w
+		cmpi.w	#$960,(v_screenposx).w
 		bhs.s	.dont_return				; branch if camera is right of $960
 		subq.b	#2,(v_dle_routine).w			; goto DLE_GHZ3_Main next
 
 	.dont_return:
-		cmpi.w	#boss_ghz_x,(v_scrposx).w
+		cmpi.w	#boss_ghz_x,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $2960
 		bsr.w	FindFreeObj				; find free OST slot
 		bne.s	.fail					; branch if not found
@@ -188,7 +188,7 @@ DLE_GHZ3_Boss:
 ; ===========================================================================
 
 DLE_GHZ3_End:
-		move.w	(v_scrposx).w,(v_limitleft2).w	; set boundary to current position
+		move.w	(v_screenposx).w,(v_limitleft2).w	; set boundary to current position
 		rts
 
 ; ===========================================================================
@@ -225,15 +225,15 @@ DLE_MZ1_Index:
 
 DLE_MZ1_0:
 		move.w	#$1D0,(v_limitbtm1).w
-		cmpi.w	#$700,(v_scrposx).w
+		cmpi.w	#$700,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $700
 
 		move.w	#$220,(v_limitbtm1).w
-		cmpi.w	#$D00,(v_scrposx).w
+		cmpi.w	#$D00,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $D00
 
 		move.w	#$340,(v_limitbtm1).w
-		cmpi.w	#$340,(v_scrposy).w
+		cmpi.w	#$340,(v_screenposy).w
 		blo.s	.exit					; branch if camera is above $340
 
 		addq.b	#2,(v_dle_routine).w			; goto DLE_MZ1_2 next
@@ -243,7 +243,7 @@ DLE_MZ1_0:
 ; ===========================================================================
 
 DLE_MZ1_2:
-		cmpi.w	#$340,(v_scrposy).w
+		cmpi.w	#$340,(v_screenposy).w
 		bhs.s	.next					; branch if camera is below $340
 
 		subq.b	#2,(v_dle_routine).w			; goto DLE_MZ1_0 next
@@ -252,16 +252,16 @@ DLE_MZ1_2:
 
 .next:
 		move.w	#0,(v_limittop2).w
-		cmpi.w	#$E00,(v_scrposx).w
+		cmpi.w	#$E00,(v_screenposx).w
 		bhs.s	.exit					; branch if camera is right of $E00
 
 		move.w	#$340,(v_limittop2).w
 		move.w	#$340,(v_limitbtm1).w
-		cmpi.w	#$A90,(v_scrposx).w
+		cmpi.w	#$A90,(v_screenposx).w
 		bhs.s	.exit					; branch if camera is right of $A90
 
 		move.w	#$500,(v_limitbtm1).w
-		cmpi.w	#$370,(v_scrposy).w
+		cmpi.w	#$370,(v_screenposy).w
 		blo.s	.exit					; branch if camera is above $370
 
 		addq.b	#2,(v_dle_routine).w			; goto DLE_MZ1_4 next
@@ -271,7 +271,7 @@ DLE_MZ1_2:
 ; ===========================================================================
 
 DLE_MZ1_4:
-		cmpi.w	#$370,(v_scrposy).w
+		cmpi.w	#$370,(v_screenposy).w
 		bhs.s	.next					; branch if camera is below $370
 
 		subq.b	#2,(v_dle_routine).w
@@ -279,7 +279,7 @@ DLE_MZ1_4:
 ; ===========================================================================
 
 .next:
-		cmpi.w	#$500,(v_scrposy).w
+		cmpi.w	#$500,(v_screenposy).w
 		blo.s	.exit					; branch if camera is above $500
 
 		move.w	#$500,(v_limittop2).w
@@ -290,7 +290,7 @@ DLE_MZ1_4:
 ; ===========================================================================
 
 DLE_MZ1_6:
-		cmpi.w	#$E70,(v_scrposx).w
+		cmpi.w	#$E70,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $E70
 
 		move.w	#0,(v_limittop2).w
@@ -303,7 +303,7 @@ DLE_MZ1_6:
 
 DLE_MZ2:
 		move.w	#$520,(v_limitbtm1).w
-		cmpi.w	#$1500,(v_scrposx).w
+		cmpi.w	#$1500,(v_screenposx).w
 		blo.s	.exit					; branch if camera is left of $1500
 
 		move.w	#$540,(v_limitbtm1).w

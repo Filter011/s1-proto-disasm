@@ -7,13 +7,13 @@
 
 ChkObjectVisible:
 		move.w	obX(a0),d0				; get object x-position
-		sub.w	(v_scrposx).w,d0			; subtract screen x-position
+		sub.w	(v_screenposx).w,d0			; subtract screen x-position
 		bmi.s	.offscreen				; branch if object is off screen to the left
 		cmpi.w	#screen_width,d0			; is object on screen?
 		bge.s	.offscreen				; if not, object is off screen to the right
 
 		move.w	obY(a0),d1				; get object y-position
-		sub.w	(v_scrposy).w,d1			; subtract screen y-position
+		sub.w	(v_screenposy).w,d1			; subtract screen y-position
 		bmi.s	.offscreen				; branch if object is off screen to the top
 		cmpi.w	#screen_height,d1			; is object on screen?
 		bge.s	.offscreen				; if not, object is off screen to the bottom

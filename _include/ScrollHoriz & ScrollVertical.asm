@@ -285,15 +285,15 @@ SV_BottomBoundary:
 
 ; loc_4214:
 SV_SetScreen:
-		move.w	(v_scrposy).w,d4			; save old screen Y-position before updating it
+		move.w	(v_screenposy).w,d4			; save old screen Y-position before updating it
 		swap	d1					; convert new integer Y-position to camera format (long, with subpixels)
 		move.l	d1,d3					; copy new Y-position
-		sub.l	(v_scrposy).w,d3			; calculate camera movement since last frame
+		sub.l	(v_screenposy).w,d3			; calculate camera movement since last frame
 		ror.l	#8,d3					; convert delta to v_scrshifty format
 		move.w	d3,(v_scrshifty).w			; store vertical camera movement delta
-		move.l	d1,(v_scrposy).w			; set new camera Y-position
+		move.l	d1,(v_screenposy).w			; set new camera Y-position
 
-		move.w	(v_scrposy).w,d0			; get updated camera Y-position
+		move.w	(v_screenposy).w,d0			; get updated camera Y-position
 		andi.w	#$10,d0					; redraw a row of blocks every $10px
 		move.b	(v_fg_yblock).w,d1			; get expected state of screen position (alternates between $00 and $10)
 		eor.b	d1,d0					; check if screen position matches it
@@ -320,13 +320,13 @@ SV_SetScreen:
 loc_4258:
 		move.w	(v_limitleft2).w,d0
 		moveq	#1,d1
-		sub.w	(v_scrposx).w,d0
+		sub.w	(v_screenposx).w,d0
 		beq.s	loc_426E
 		bpl.s	loc_4268
 		moveq	#-1,d1
 
 loc_4268:
-		add.w	d1,(v_scrposx).w
+		add.w	d1,(v_screenposx).w
 		move.w	d1,d0
 
 loc_426E:
@@ -338,13 +338,13 @@ loc_4276:
 		move.w	(v_limittop2).w,d0
 		addi.w	#32,d0
 		moveq	#1,d1
-		sub.w	(v_scrposy).w,d0
+		sub.w	(v_screenposy).w,d0
 		beq.s	loc_4290
 		bpl.s	loc_428A
 		moveq	#-1,d1
 
 loc_428A:
-		add.w	d1,(v_scrposy).w
+		add.w	d1,(v_screenposy).w
 		move.w	d1,d0
 
 loc_4290:

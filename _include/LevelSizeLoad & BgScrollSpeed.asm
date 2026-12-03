@@ -4,8 +4,8 @@
 
 LevelSizeLoad:
 		moveq	#0,d0
-		move.b	d0,(f_rst_hscroll).w
-		move.b	d0,(f_rst_vscroll).w
+		move.b	d0,(f_hscroll).w			; clear horizontal scroll flag
+		move.b	d0,(f_vscroll).w			; clear vertical scroll flag
 		move.b	d0,(v_unused9).w			; clear unused variables
 		move.b	d0,(v_unused10).w			; ''
 		move.b	d0,(v_dle_routine).w			; reset DynamicLevelEvents routine
@@ -27,7 +27,7 @@ LevelSizeLoad:
 
 		cmp.w	(v_limitleft2).w,d0			; has left boundary been reached?
 		bne.s	.notleft				; if not, branch
-		move.b	#1,(f_rst_hscroll).w
+		move.b	#1,(f_hscroll).w			; set horizontal scroll flag
 
 .notleft:
 		move.l	(a0)+,d0				; load top and bottom level boundaries (two words, read as long)
@@ -36,7 +36,7 @@ LevelSizeLoad:
 
 		cmp.w	(v_limittop2).w,d0			; has top boundary been reached?
 		bne.s	.nottop					; if not, branch
-		move.b	#1,(f_rst_vscroll).w
+		move.b	#1,(f_vscroll).w			; set vertical scroll flag
 
 .nottop:
 		move.w	(v_limitleft2).w,d0			; get initial left boundary
@@ -81,7 +81,7 @@ LevSz_InitScreenAndPlayerStart:
 		moveq	#0,d1
 
 SetScr_WithinLeft:
-		move.w	d1,(v_scrposx).w			; set horizontal screen position
+		move.w	d1,(v_screenposx).w			; set horizontal screen position
 
 		moveq	#0,d0
 		move.w	(a1),d0					; load starting Y-position
@@ -96,7 +96,7 @@ SetScr_WithinTop:
 		move.w	(v_limitbtm2).w,d0
 
 SetScr_WithinBottom:
-		move.w	d0,(v_scrposy).w			; set vertical screen position
+		move.w	d0,(v_screenposy).w			; set vertical screen position
 
 		bsr.w	BgScrollSpeed				; setup background scroll positions
 
@@ -170,12 +170,12 @@ BGScrollBlockSizes:
 ; ---------------------------------------------------------------------------
 
 BgScrollSpeed:
-		move.w	d0,(v_bgscrposy).w			; set background Y-position
-		move.w	d0,(v_bg2scrposy).w			; ''
+		move.w	d0,(v_bgscreenposy).w			; set background Y-position
+		move.w	d0,(v_bg2screenposy).w			; ''
 		swap	d1
-		move.l	d1,(v_bgscrposx).w			; set background X-position
-		move.l	d1,(v_bg2scrposx).w			; ''
-		move.l	d1,(v_bg3scrposx).w			; ''
+		move.l	d1,(v_bgscreenposx).w			; set background X-position
+		move.l	d1,(v_bg2screenposx).w			; ''
+		move.l	d1,(v_bg3screenposx).w			; ''
 
 		moveq	#0,d2
 		move.b	(v_zone).w,d2				; get zone ID
@@ -208,7 +208,7 @@ BgScroll_MZ:
 BgScroll_SLZ:
 		asr.l	#1,d0					; divide Y-position by 2
 		addi.w	#$C0,d0					; scroll it up by $C0px (manual adjustment)
-		move.w	d0,(v_bgscrposy).w			; set BG Y position
+		move.w	d0,(v_bgscreenposy).w			; set BG Y position
 		rts
 ; ===========================================================================
 
@@ -218,8 +218,8 @@ BgScroll_SZ:
 		asl.l	#1,d0					; double again
 		add.l	d2,d0					; d0 = Y-position * $30
 		asr.l	#8,d0					; divide by $100 ($30% the speed of FG)
-		move.w	d0,(v_bgscrposy).w			; set BG Y-position
-		move.w	d0,(v_bg2scrposy).w			; ''
+		move.w	d0,(v_bgscreenposy).w			; set BG Y-position
+		move.w	d0,(v_bg2screenposy).w			; ''
 		rts
 ; ===========================================================================
 

@@ -155,93 +155,85 @@ v_plc_framepatternsleft:ds.w	1
 			ds.b	4				; unused
 v_plc_buffer_end:
 
-v_misc_variables:
-v_scrposx:		ds.l	1
-v_screenposx:		equ	v_scrposx
-v_scrposy:		ds.l	1
-v_screenposy:		equ	v_scrposy
-v_bgscrposx:		ds.l	1
-v_bgscreenposx:		equ	v_bgscrposx
-v_bgscrposy:		ds.l	1
-v_bgscreenposy:		equ	v_bgscrposy
-v_bg2scrposx:		ds.l	1
-v_bg2screenposx:	equ	v_bg2scrposx
-v_bg2scrposy:		ds.l	1
-v_bg2screenposy:	equ	v_bg2scrposy
-v_bg3scrposx:		ds.l	1
-v_bg3screenposx:	equ	v_bg3scrposx
-v_bg3scrposy:		ds.l	1
-v_bg3screenposy:	equ	v_bg3scrposy
-v_limitleft1:		ds.w	1
-v_limitright1:		ds.w	1				; unused
-v_limittop1:		ds.w	1
-v_limitbtm1:		ds.w	1
-v_limitleft2:		ds.w	1
-v_limitright2:		ds.w	1
-v_limittop2:		ds.w	1
-v_limitbtm2:		ds.w	1
-v_unused11:		ds.w	1
-v_limitleft3:		ds.w	1
+v_levelvariables:						; variables that are reset between levels
+v_screenposx:		ds.l	1				; screen position x
+v_screenposy:		ds.l	1				; screen position y
+v_bgscreenposx:		ds.l	1				; background screen position x
+v_bgscreenposy:		ds.l	1				; background screen position y
+v_bg2screenposx:	ds.l	1
+v_bg2screenposy:	ds.l	1
+v_bg3screenposx:	ds.l	1
+v_bg3screenposy:	ds.l	1
+v_limitleft1:		ds.w	1				; left level boundary (unused)
+v_limitright1:		ds.w	1				; right level boundary (unused)
+v_limittop1:		ds.w	1				; top level boundary (unused)
+v_limitbtm1:		ds.w	1				; bottom level boundary
+v_limitleft2:		ds.w	1				; left level boundary
+v_limitright2:		ds.w	1				; right level boundary
+v_limittop2:		ds.w	1				; top level boundary
+v_limitbtm2:		ds.w	1				; bottom level boundary
+v_unused11:		ds.w	1				; unused
+v_limitleft3:		ds.w	1				; left level boundary, at the end of an act
 			ds.b	6				; unused
-v_scrshiftx:		ds.w	1
-v_scrshifty:		ds.w	1
-v_lookshift:		ds.w	1
-f_rst_hscroll:		ds.b	1
-f_rst_vscroll:		ds.b	1
-v_dle_routine:		ds.b	1
+v_scrshiftx:		ds.w	1				; x-screen shift (new - last) * $100
+v_scrshifty:		ds.w	1				; y-screen shift (new - last) * $100
+v_lookshift:		ds.w	1				; screen shift when Sonic looks up/down
+f_hscroll:		ds.b	1				; horizontal scroll flag
+f_vscroll:		ds.b	1				; vertical scroll flag
+v_dle_routine:		ds.b	1				; dynamic level event - routine counter
 			ds.b	1				; unused
-f_nobgscroll:		ds.b	1
+f_nobgscroll:		ds.b	1				; flag set to cancel background scrolling
 			ds.b	1				; unused
-v_unused9:		ds.b	1
+v_unused9:		ds.b	1				; unused
 			ds.b	1				; unused
-v_unused10:		ds.b	1
+v_unused10:		ds.b	1				; unused
 			ds.b	1				; unused
-v_fg_xblock:		ds.b	1
-v_fg_yblock:		ds.b	1
-v_bg1_xblock:		ds.b	1
-v_bg1_yblock:		ds.b	1
-v_bg2_xblock:		ds.b	1
-v_bg2_yblock:		ds.b	1				; unused
-v_bg3_xblock:		ds.b	1				; unused
-v_bg3_yblock:		ds.b	1				; unused
+v_fg_xblock:		ds.b	1				; foreground x-block parity (for redraw)
+v_fg_yblock:		ds.b	1				; foreground y-block parity (for redraw)
+v_bg1_xblock:		ds.b	1				; background x-block parity (for redraw)
+v_bg1_yblock:		ds.b	1				; background y-block parity (for redraw)
+v_bg2_xblock:		ds.b	1				; secondary background x-block parity (for redraw)
+v_bg2_yblock:		ds.b	1				; secondary background y-block parity (unused)
+v_bg3_xblock:		ds.b	1				; tertiary background x-block parity (for redraw)
+v_bg3_yblock:		ds.b	1				; tertiary background y-block parity (unused)
 			ds.b	2				; unused
-v_fg_scroll_flags:	ds.w	1
-v_bg1_scroll_flags:	ds.w	1
-v_bg2_scroll_flags:	ds.w	1
-v_bg3_scroll_flags:	ds.w	1				; unused
-f_bgscrollvert:		ds.b	1
+v_fg_scroll_flags:	ds.w	1				; screen redraw flags for foreground
+v_bg1_scroll_flags:	ds.w	1				; screen redraw flags for background 1
+v_bg2_scroll_flags:	ds.w	1				; screen redraw flags for background 2
+v_bg3_scroll_flags:	ds.w	1				; screen redraw flags for background 3
+f_bgscrollvert:		ds.b	1				; flag for vertical background scrolling
 			ds.b	3				; unused
-v_sonspeedmax:		ds.w	1
-v_sonspeedacc:		ds.w	1
-v_sonspeeddec:		ds.w	1
+v_sonspeedmax:		ds.w	1				; Sonic's maximum speed
+v_sonspeedacc:		ds.w	1				; Sonic's acceleration
+v_sonspeeddec:		ds.w	1				; Sonic's deceleration
 v_sonframenum:		ds.b	1				; frame to display for Sonic
-f_sonframechg:		ds.b	1
+f_sonframechg:		ds.b	1				; flag set to update Sonic's sprite frame
 v_anglebuffer:		ds.b	1				; primary angle buffer
 			ds.b	1				; unused
 v_anglebuffer2:		ds.b	1				; secondary angle buffer
 			ds.b	1				; unused
 v_opl_routine:		ds.b	1				; ObjPosLoad - routine counter
 			ds.b	1				; unused
-v_opl_screen:		ds.w	1				; ObjPosLoad - screen variable (2 bytes)
-v_opl_data:		ds.b	$10				; ObjPosLoad - data buffer ($10 bytes)
-v_ssangle:		ds.w	1				; Special Stage angle (2 bytes)
-v_ssrotate:		ds.w	1				; Special Stage rotation speed (2 bytes)
+v_opl_screen:		ds.w	1				; ObjPosLoad - screen variable
+v_opl_data:		ds.b	$10				; ObjPosLoad - data buffer
+v_ssangle:		ds.w	1				; Special Stage angle
+v_ssrotate:		ds.w	1				; Special Stage rotation speed
 			ds.b	$C				; unused
-v_btnpushtime1:		ds.w	1
-v_btnpushtime2:		ds.w	1
-v_palchgspeed:		ds.w	1
-v_collindex:		ds.l	1
-v_palss_num:		ds.w	1
-v_palss_time:		ds.w	1
-v_palss_index:		ds.w	1
-v_ssbganim:		ds.w	1
+v_btnpushtime1:		ds.w	1				; button push duration - in level
+v_btnpushtime2:		ds.w	1				; button push duration - in demo
+v_palchgspeed:		ds.w	1				; palette fade/transition speed (0 is fastest)
+v_collindex:		ds.l	1				; ROM address for collision index of current level
+v_palss_num:		ds.w	1				; palette cycling in Special Stage - reference number
+v_palss_time:		ds.w	1				; palette cycling in Special Stage - time until next change
+v_palss_index:		ds.w	1				; palette cycling in Special Stage - index into palette cycle 2 (unused?)
+v_ssbganim:		ds.w	1				; Special Stage background animation
 			ds.b	2				; unused
-v_obj31ypos:		ds.w	1				; y-position of object 31 (MZ stomper) (2 bytes)
+v_obj31ypos:		ds.w	1				; y-position of object 31 (MZ stomper)
 			ds.b	1				; unused
-v_bossstatus:		ds.b	1
-v_trackpos:		ds.b	1
-v_trackbyte:		ds.b	1
-f_lockscreen:		ds.b	1
+v_bossstatus:		ds.b	1				; status of boss and prison capsule (01 = boss defeated; 02 = prison opened)
+v_trackpos:		ds.w	1				; position tracking reference number
+v_trackbyte:		equ	v_trackpos+1			; low byte for position tracking
+f_lockscreen:		ds.b	1				; flag set to lock screen during bosses
 			ds.b	1				; unused
 v_256loop1:		ds.b	1				; 256x256 level tile which contains a loop (GHZ/SLZ)
 v_256loop2:		ds.b	1				; 256x256 level tile which contains a loop (GHZ/SLZ)
@@ -255,11 +247,13 @@ v_lani2_frame:		ds.b	1				; level graphics animation 2 - current frame
 v_lani2_time:		ds.b	1				; level graphics animation 2 - time until next frame
 v_lani3_frame:		ds.b	1				; level graphics animation 3 - current frame
 			ds.b	$29				; unused
-f_switch:		ds.w	1
-			ds.b	$E				; unused
+f_switch:		ds.b	$10				; flags set when Sonic stands on a switch
 v_scroll_block_1_size:	ds.w	1
-			ds.b	$E				; unused
-v_misc_variables_end:
+v_scroll_block_2_size:	ds.w	1				; unused
+v_scroll_block_3_size:	ds.w	1				; unused
+v_scroll_block_4_size:	ds.w	1				; unused
+			ds.b	8				; unused
+v_levelvariables_end:
 
 v_spritetablebuffer:	ds.b	$280
 v_spritetablebuffer_end:
@@ -285,43 +279,44 @@ v_objstate_end:
 v_systemstack:
 v_crossresetram:
 			ds.b	2				; unused
-f_restart:		ds.w	1				; restart level flag (2 bytes)
-v_framecount:		ds.b	1				; frame counter (adds 1 every frame) (2 bytes)
-v_framebyte:		ds.b	1				; low byte for frame counter
-v_debugitem:		ds.w	1
+f_restart:		ds.w	1				; restart level flag
+v_framecount:		ds.w	1				; frame counter (adds 1 every frame)
+v_framebyte:		equ	v_framecount+1			; low byte for frame counter
+v_debugitem:		ds.b	1				; debug item currently selected (NOT the object number of the item)
+			ds.b	1				; unused
 v_debuguse:		ds.w	1				; debug mode use & routine counter (when Sonic is a ring/item)
 v_debugspeedtimer:	ds.b	1				; debug mode - timer before movement starts
 v_debugspeed:		ds.b	1				; debug mode - movement speed
-v_vblank_count:		ds.w	1				; vertical interrupt counter (adds 1 every VBlank)
-v_vblank_word:		ds.b	1				; low word for vertical interrupt counter (2 bytes)
-v_vblank_byte:		ds.b	1				; low byte for vertical interrupt counter
+v_vblank_count:		ds.l	1				; vertical interrupt counter (adds 1 every VBlank)
+v_vblank_word:		equ	v_vblank_count+2 		; low word for vertical interrupt counter (2 bytes)
+v_vblank_byte:		equ	v_vblank_word+1			; low byte for vertical interrupt counter
 v_zone:			ds.b	1				; current zone number
 v_act:			ds.b	1				; current act number
 v_zone_act:		equ	v_zone				; when v_zone is read as word
-v_lives:		ds.b	1
+v_lives:		ds.b	1				; number of lives
 			ds.b	8				; unused
 v_lifecount:		ds.b	1				; lives counter value (for actual number, see "v_lives")
 f_lifecount:		ds.b	1				; lives counter update flag
-f_ringcount:		ds.b	1
-f_timecount:		ds.b	1
+f_ringcount:		ds.b	1				; ring counter update flag
+f_timecount:		ds.b	1				; time counter update flag
 f_scorecount:		ds.b	1				; score counter update flag
-v_rings:		ds.b	1
-v_ringbyte:		ds.b	1				; low byte for rings
-v_time:			ds.b	1
-v_timemin:		ds.b	1				; time - minutes
-v_timesec:		ds.b	1				; time - seconds
-			ds.b	1				; unused
-v_score:		ds.l	1
+v_rings:		ds.w	1				; rings
+v_ringbyte:		equ	v_rings+1			; low byte for rings
+v_time:			ds.l	1				; time
+v_timemin:		equ	v_time+1			; time - minutes
+v_timesec:		equ	v_time+2			; time - seconds
+v_timeframe:		equ	v_time+3			; time - frames
+v_score:		ds.l	1				; score
 			ds.b	2				; unused
-v_shield:		ds.b	1
-v_invinc:		ds.b	1
-v_shoes:		ds.b	1
-v_unused1:		ds.b	1
+v_shield:		ds.b	1				; shield status (00 = no; 01 = yes)
+v_invinc:		ds.b	1				; invincibility status (00 = no; 01 = yes)
+v_shoes:		ds.b	1				; speed shoes status (00 = no; 01 = yes)
+v_unused1:		ds.b	1				; an unused fourth player status (Goggles?)
 			ds.b	$20				; unused
-v_scorecopy:		ds.l	1
-v_timebonus:		ds.w	1
-v_ringbonus:		ds.w	1
-f_endactbonus:		ds.b	1
+v_scorecopy:		ds.l	1				; score, duplicate
+v_timebonus:		ds.w	1				; time bonus at the end of an act
+v_ringbonus:		ds.w	1				; ring bonus at the end of an act
+f_endactbonus:		ds.b	1				; time/ring bonus update flag at the end of an act
 			ds.b	5				; unused
 v_oscillate:		ds.w	1				; oscillation bitfield
 
@@ -336,21 +331,21 @@ v_ani2_time:		ds.b	1				; synchronised sprite animation 2 - time until next fram
 v_ani2_frame:		ds.b	1				; synchronised sprite animation 2 - current frame
 v_ani3_time:		ds.b	1				; synchronised sprite animation 3 - time until next frame
 v_ani3_frame:		ds.b	1				; synchronised sprite animation 3 - current frame
-v_ani3_buf:		ds.w	1				; synchronised sprite animation 3 - info buffer (2 bytes)
+v_ani3_buf:		ds.w	1				; synchronised sprite animation 3 - info buffer
 			ds.b	$36				; unused
 v_timingandscreenvariables_end:
 
 			ds.b	$E0				; unused
-v_unused12:		ds.w	1				; value that's set to 1 during initation, unused otherwise (2 bytes)
+v_unused12:		ds.w	1				; value that's set to 1 during initation, unused otherwise
 			ds.b	6				; unused
-v_unused13:		ds.w	1				; value that's set to 0 during initation of a level, unused otherwise (2 bytes)
+v_unused13:		ds.w	1				; value that's set to 0 during initation of a level, unused otherwise
 			ds.b	6				; unused
-f_demo:			ds.w	1
-v_demonum:		ds.w	1
+f_demo:			ds.w	1				; demo mode flag (0 = no; 1 = yes)
+v_demonum:		ds.w	1				; demo level number (not the same as the level number)
 			ds.l	1				; unused
-v_megadrive:		ds.b	1
+v_megadrive:		ds.b	1				; Mega Drive machine type
 			ds.b	1				; unused
-f_debugmode:		ds.b	1
+f_debugmode:		ds.b	1				; debug mode flag
 			ds.b	1				; unused
 v_init:			ds.l	1				; 'init' text string (4 bytes)
 v_ram_end:

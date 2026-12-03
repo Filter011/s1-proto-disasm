@@ -63,7 +63,7 @@ OPL_Main:
 OPL_Next:
 		lea	(v_objstate).w,a2
 		moveq	#0,d2
-		move.w	(v_scrposx).w,d6
+		move.w	(v_screenposx).w,d6
 		andi.w	#$FF80,d6				; d6 = camera x pos rounded down to nearest $80
 		cmp.w	(v_opl_screen).w,d6			; compare to previous screen position
 		beq.w	OPL_NoMove				; branch if screen hasn't moved
@@ -194,7 +194,7 @@ OPL_MovedRight:
 ; loc_8B00:
 OPL_Unused:
 		movea.l	(v_opl_data+8).w,a0			; jump to objpos on right side of window
-		move.w	(v_bg3scrposx).w,d0
+		move.w	(v_bg3screenposx).w,d0
 		addi.w	#512,d0
 		andi.w	#$FF80,d0				; d0 = x pos rounded down to nearest $80
 		cmp.w	(a0),d0					; (a0) = x pos of object; d0 = right edge of spawn window
