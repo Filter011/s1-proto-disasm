@@ -318,37 +318,37 @@ SV_SetScreen:
 ; ===========================================================================
 
 ScrollHorizReset:
-		move.w	(v_limitleft2).w,d0
-		moveq	#1,d1
-		sub.w	(v_screenposx).w,d0
-		beq.s	loc_426E
-		bpl.s	loc_4268
-		moveq	#-1,d1
+		move.w	(v_limitleft2).w,d0			; get left limit of level
+		moveq	#1,d1					; set to move position right
+		sub.w	(v_screenposx).w,d0			; get the scroll difference
+		beq.s	.noDifference				; if there is no difference, branch
+		bpl.s	.right					; if the screen x position is right, branch
+		moveq	#-1,d1					; set to move position left
 
-loc_4268:
-		add.w	d1,(v_screenposx).w
-		move.w	d1,d0
+	.right:
+		add.w	d1,(v_screenposx).w			; move the screen x position left/right
+		move.w	d1,d0					; send the move position to a different register
 
-loc_426E:
-		move.w	d0,(v_scrshiftx).w
+	.noDifference:
+		move.w	d0,(v_scrshiftx).w			; set as scroll shift
 		bra.w	Done_ScrollHoriz
 ; End of function ScrollHorizReset
 ; ===========================================================================
 
 ScrollVerticalReset:
-		move.w	(v_limittop2).w,d0
-		addi.w	#32,d0
-		moveq	#1,d1
-		sub.w	(v_screenposy).w,d0
-		beq.s	loc_4290
-		bpl.s	loc_428A
-		moveq	#-1,d1
+		move.w	(v_limittop2).w,d0			; get top limit of level
+		addi.w	#32,d0					; increase by 32 pixels
+		moveq	#1,d1					; set to move position down
+		sub.w	(v_screenposy).w,d0			; get the scroll difference
+		beq.s	.noDifference				; if there is no difference, branch
+		bpl.s	.up					; if the screen y position is up, branch
+		moveq	#-1,d1					; set to move position up
 
-loc_428A:
-		add.w	d1,(v_screenposy).w
-		move.w	d1,d0
+	.up:
+		add.w	d1,(v_screenposy).w			; move the screen y position up/down
+		move.w	d1,d0					; send the move position to a different register
 
-loc_4290:
-		move.w	d0,(v_scrshifty).w
+	.noDifference:
+		move.w	d0,(v_scrshifty).w			; set as scroll shift
 		bra.w	Done_ScrollVertical
 ; End of function ScrollVerticalReset

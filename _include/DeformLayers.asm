@@ -5,7 +5,7 @@
 
 DeformLayers:
 		tst.b	(f_nobgscroll).w			; is scrolling disabled?
-		bne.s	loc_3E18				; if so, branch
+		bne.s	NoScroll				; if so, branch
 		tst.b	(f_hscroll).w				; is the horizontal scroll flag enabled?
 		bne.w	ScrollHorizReset			; if so, branch
 		bsr.w	ScrollHoriz				; otherwise, update horizontal camera position & redraw flags
@@ -18,7 +18,7 @@ Done_ScrollHoriz:
 Done_ScrollVertical:
 		bsr.w	DynamicLevelEvents			; update level boundaries, load bosses etc.
 
-loc_3E18:
+NoScroll:
 		move.w	(v_screenposx).w,(v_scrposx_vdp).w
 		move.w	(v_screenposy).w,(v_scrposy_vdp).w
 		move.w	(v_bgscreenposx).w,(v_bgscrposx_vdp).w
