@@ -9,7 +9,6 @@ MoveSonicInDemo:
 ; ===========================================================================
 
 ; This is an unused subroutine for recording a demo
-
 DemoRecorder:
 		; This was likely intended for a deveveloper cartridge that used RAM instead of ROM.
 		lea	(EndOfROM).l,a1 ; Write past the end of the ROM.
