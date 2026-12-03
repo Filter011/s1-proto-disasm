@@ -317,7 +317,7 @@ SV_SetScreen:
 ; End of function ScrollVertical
 ; ===========================================================================
 
-loc_4258:
+ScrollHorizReset:
 		move.w	(v_limitleft2).w,d0
 		moveq	#1,d1
 		sub.w	(v_screenposx).w,d0
@@ -331,10 +331,11 @@ loc_4268:
 
 loc_426E:
 		move.w	d0,(v_scrshiftx).w
-		bra.w	loc_3E08
+		bra.w	Done_ScrollHoriz
+; End of function ScrollHorizReset
 ; ===========================================================================
 
-loc_4276:
+ScrollVerticalReset:
 		move.w	(v_limittop2).w,d0
 		addi.w	#32,d0
 		moveq	#1,d1
@@ -349,4 +350,5 @@ loc_428A:
 
 loc_4290:
 		move.w	d0,(v_scrshifty).w
-		bra.w	loc_3E14
+		bra.w	Done_ScrollVertical
+; End of function ScrollVerticalReset
