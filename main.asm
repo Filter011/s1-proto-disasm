@@ -2262,10 +2262,10 @@ Level_CheckTtlCard:
 		move.b	#id_HUD,(v_hud).w			; load HUD object
 
 		btst	#bitA,(v_jpadhold1).w			; is A button held?
-		beq.s	loc_2D54				; if not, branch
+		beq.s	.noDebug				; if not, branch
 		move.b	#1,(f_debugmode).w			; enable debug mode
 
-loc_2D54:
+.noDebug:
 		move.w	#0,(v_jpadhold2).w			; clear button input states for Sonic player object
 		move.w	#0,(v_jpadhold1).w			; clear actual button input states for controller 1
 
