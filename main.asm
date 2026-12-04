@@ -2730,7 +2730,7 @@ SS_ToSegaScreen:
 		include "obj/1A, 53 Collapsing Ledge and Floors.asm"
 		include "obj/1B.asm"
 		include "obj/1C GHZ Scenery.asm"
-		include "obj/1D Unused - Switch.asm"
+		include "obj/1D Unused - Grass Switch.asm"
 		include "obj/2A GHZ Edge Door.asm"
 
 
