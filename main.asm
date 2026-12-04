@@ -1134,10 +1134,7 @@ WaitForVBlank:
 
 ; ===========================================================================
 ; >>> Subroutines for generic calculations
-	include	"obj/sub RandomNumber.asm"
-	include	"obj/sub CalcSine.asm"
-	include	"obj/sub CalcSqrt.asm"
-	include	"obj/sub CalcAngle.asm"
+	include	"_include/Math.asm"
 
 
 ; ===========================================================================
